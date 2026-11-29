@@ -56,7 +56,7 @@ img { user-select: none; }
 .botao-sol { --bg: var(--sol); }
 
 .redondo {
-  width: 72px; height: 72px; padding: 16px; border-radius: 50%; background: var(--branco); border: 4px solid var(--navy);
+  width: 84px; height: 84px; padding: 19px; border-radius: 50%; background: var(--branco); border: 4px solid var(--navy);
   box-shadow: 0 5px 0 var(--navy); transition: transform 0.12s; z-index: 50;
 }
 .redondo:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--navy); }
@@ -67,13 +67,14 @@ img { user-select: none; }
 .menu .botao { justify-content: space-between; }
 
 /* ---------- cor ---------- */
-.cores { isolation: isolate; position: absolute; left: 110px; right: 110px; top: 210px; display: flex; justify-content: space-between; align-items: flex-end; }
+.cores { isolation: isolate; position: absolute; left: 110px; right: 110px; top: 170px; display: flex; justify-content: space-between; align-items: flex-end; }
 .opcao-cor { position: relative; width: 230px; height: 360px; display: grid; place-items: end center; transition: transform 0.25s; }
 .opcao-cor::after { content: ''; position: absolute; bottom: -14px; width: 190px; height: 40px; border-radius: 50%; background: rgb(44 55 85 / 0.15); z-index: -1; transition: background 0.25s, box-shadow 0.25s; }
 .opcao-cor img { height: 290px; transform-origin: 50% 100%; transition: transform 0.25s; filter: drop-shadow(0 10px 6px rgb(44 55 85 / 0.2)); }
 .opcao-cor:hover img { transform: translateY(-8px); }
 .opcao-cor.escolhida img { transform: scale(1.12); animation: pular 0.6s ease-in-out 2; }
 .opcao-cor.escolhida::after { background: var(--sol); box-shadow: 0 0 0 5px var(--navy); }
+.opcao-cor .rotulo { position: absolute; bottom: -62px; background: var(--branco); border: 4px solid var(--navy); border-radius: 999px; padding: 4px 18px; font-size: 22px; font-weight: 700; }
 .opcao-cor .selo { position: absolute; top: -6px; right: 10px; width: 60px; height: 60px; color: var(--sol); filter: drop-shadow(0 3px 0 var(--navy)); animation: girar 0.6s ease-out; }
 
 /* ---------- situações ---------- */
@@ -86,11 +87,11 @@ img { user-select: none; }
 .situacao .selo { position: absolute; top: -18px; left: -14px; width: 64px; height: 64px; color: var(--sol); filter: drop-shadow(0 3px 0 var(--navy)); animation: girar 0.8s ease-out; }
 
 /* ---------- cena: topo ---------- */
-.topbar { position: absolute; left: 28px; right: 28px; top: 24px; display: flex; justify-content: space-between; align-items: center; z-index: 60; }
+.topbar { position: absolute; left: 0; right: 0; top: 24px; display: flex; justify-content: center; z-index: 60; pointer-events: none; }
 .rotina { display: flex; align-items: center; gap: 8px; padding: 8px; background: rgb(255 255 255 / 0.75); border-radius: 999px; }
 .rotina > svg { width: 30px; height: 30px; }
 .chip { display: flex; align-items: center; gap: 10px; padding: 6px 20px 6px 6px; border-radius: 999px; background: var(--branco); border: 4px solid var(--navy); font-size: 24px; font-weight: 700; line-height: 1; }
-.chip small { display: block; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy-soft); margin-bottom: 3px; }
+.chip small { display: block; font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy-soft); margin-bottom: 3px; }
 .chip-icone { width: 54px; height: 54px; padding: 11px; border-radius: 50%; display: grid; }
 /* anel que enche com o tempo da atividade (aviso antecipado) */
 .chip-agora .chip-icone { padding: 0; background: conic-gradient(var(--sol) calc(var(--p) * 360deg), #e3e9f4 0); }
@@ -109,7 +110,7 @@ img { user-select: none; }
 
 /* ---------- blocos ---------- */
 .bloco {
-  position: absolute; width: 62px; height: 62px; border-radius: 10px; background: linear-gradient(color-mix(in srgb, var(--c), white 35%) 0 22%, var(--c) 22%);
+  position: absolute; width: 78px; height: 78px; border-radius: 12px; background: linear-gradient(color-mix(in srgb, var(--c), white 35%) 0 22%, var(--c) 22%);
   box-shadow: inset -8px -8px 0 color-mix(in srgb, var(--c), black 18%), 0 6px 4px rgb(44 55 85 / 0.2);
   transition: left 0.55s linear, top 0.55s cubic-bezier(.4, -0.9, .7, 1), transform 0.5s, opacity 0.3s 0.45s;
 }
@@ -128,8 +129,6 @@ img { user-select: none; }
 .opcao:not(:disabled):hover img { transform: translateY(-8px) scale(1.05); }
 .opcao:disabled:not(.escolhida) { opacity: 0.35; }
 .opcao.escolhida img { animation: escolher 0.5s ease-out; transform: scale(1.12); }
-.opcao.lumi-sente:not(.escolhida) { opacity: 1; }
-.opcao.lumi-sente img { filter: drop-shadow(0 0 14px var(--sol)) drop-shadow(0 0 4px var(--sol)); }
 /* dica por inatividade: depois de 8s sem toque as opções balançam (sem texto de cobrança) */
 .escolhas .opcao:not(:disabled) { animation: chamar 1.2s ease-in-out 8s infinite; }
 /* enquanto o Lumi lê as opções: destaca a que ele está falando e segura a dica (os 8s contam a partir do fim da leitura) */
@@ -166,6 +165,8 @@ img { user-select: none; }
 .arco figure { display: grid; justify-items: center; gap: 6px; font-size: 20px; font-weight: 700; }
 .arco img { width: 104px; }
 .arco-seta { width: 44px; height: 44px; }
+.arco .menor img { width: 74px; margin-top: 30px; }
+.arco .menor figcaption { white-space: nowrap; }
 .arco .adesivo { margin-left: 28px; }
 .arco .adesivo img { width: 150px; transform: rotate(-8deg); animation: adesivo 0.8s cubic-bezier(.3, 1.6, .5, 1) 0.6s backwards; filter: drop-shadow(0 6px 0 rgb(44 55 85 / 0.3)); }
 .acoes { display: flex; gap: 22px; }
@@ -189,7 +190,7 @@ img { user-select: none; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } }
 
 /* modo teatro: controle pelo teclado/passador; tira os botões da tela projetada e mostra um HUD discreto */
-.teatro .topbar .redondo { visibility: hidden; }
+.teatro .comandos { display: none; }
 .teatro-hud { position: absolute; right: 24px; bottom: 20px; z-index: 70; display: flex; align-items: center; gap: 12px; font-size: 16px; font-weight: 700; color: var(--navy); opacity: 0.6; }
 .teatro-hud .seguir { width: 34px; height: 34px; padding: 4px; border-radius: 50%; background: var(--sol); border: 3px solid var(--navy); display: grid; animation: chamar 1.2s ease-in-out infinite; }
 .selo-teatro { position: absolute; left: 90px; top: 250px; background: var(--sol); border: 3px solid var(--navy); border-radius: 999px; padding: 4px 16px; font-size: 20px; font-weight: 700; transform: rotate(-4deg); }
@@ -203,7 +204,7 @@ img { user-select: none; }
 .chip-depois.mudou .chip-icone { background: var(--sol); }
 
 .agenda { position: absolute; z-index: 35; display: grid; gap: 14px; padding: 20px 26px 26px; background: #fff4d6; border: 4px solid var(--navy); border-radius: 32px; box-shadow: var(--sombra); animation: subir 0.4s ease-out; }
-.agenda-tit { font-size: 15px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy-soft); }
+.agenda-tit { font-size: 18px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; color: var(--navy-soft); }
 .cartoes { display: flex; gap: 22px; align-items: center; }
 .cartao { width: 150px; height: 176px; display: grid; justify-items: center; align-content: center; gap: 12px; background: var(--branco); border: 4px solid var(--navy); border-radius: 22px; box-shadow: 0 5px 0 var(--navy); font-size: 24px; }
 .cartao .ic { width: 92px; height: 92px; padding: 18px; border-radius: 50%; display: grid; }
@@ -242,3 +243,42 @@ img { user-select: none; }
 @keyframes areia { to { stroke-dashoffset: -12; } }
 @keyframes apertar { 40% { transform: scale(0.85); } }
 @keyframes descer-abafador { from { transform: translateY(-80px); opacity: 0; } }
+
+/* ---------- comandos fixos (parecer da psicologia: sempre no mesmo lugar, ícone + palavra) ---------- */
+.comandos { position: absolute; right: 22px; top: 16px; z-index: 65; display: flex; gap: 14px; }
+.comandos.esquerda { left: 22px; right: auto; }
+.comando { display: grid; justify-items: center; gap: 4px; font-size: 18px; font-weight: 700; }
+.comando .redondo { display: grid; }
+.comando:active .redondo { transform: translateY(4px); box-shadow: 0 1px 0 var(--navy); }
+
+/* Pausa / Ajuda: cobre a cena inteira, sem nada em volta para olhar */
+.parada { position: absolute; inset: 0; z-index: 80; background: var(--ceu-fundo); animation: aparecer 0.3s; }
+.parada-painel { left: 560px; top: 150px; width: 600px; display: grid; justify-items: center; gap: 18px; padding: 34px 30px 36px; }
+.parada-painel .titulo { position: static; font-size: 60px; }
+.parada-painel p { font-size: 30px; font-weight: 600; text-align: center; }
+.parada-icone { width: 130px; height: 130px; padding: 26px; border-radius: 50%; background: var(--sol); border: 5px solid var(--navy); display: grid; }
+
+/* "mais um tempo / ajuda / continuar" */
+/* enquanto pergunta, some o que era da estratégia: um lugar só para olhar */
+.tela:has(.tempo) :is(.contar, .respirar, .foco, .agenda, .medidor) { display: none; }
+.tempo { left: 560px; width: 480px; top: 320px; z-index: 50; display: grid; gap: 18px; padding: 24px; }
+.tempo .botao { font-size: 30px; min-height: 80px; padding: 0 26px; justify-content: flex-start; white-space: nowrap; }
+.tempo .botao svg { width: 34px; height: 34px; }
+.tempo:not(:has(.destaque)) .botao { animation: chamar 1.2s ease-in-out 8s infinite; }
+.botao.destaque { transform: translateY(-6px) scale(1.06); box-shadow: 0 0 0 6px var(--sol), 0 9px 0 var(--navy); }
+
+/* ---------- para o adulto ---------- */
+.logo { touch-action: none; }
+.dica-adulto { position: absolute; left: 24px; bottom: 18px; display: flex; align-items: center; gap: 8px; font-size: 16px; font-weight: 700; color: var(--navy); opacity: 0.7; }
+.dica-adulto svg { width: 26px; height: 26px; }
+.adulto-folha { position: absolute; left: 60px; right: 60px; top: 30px; bottom: 120px; overflow: auto; padding: 30px 40px; background: var(--branco); border: 4px solid var(--navy); border-radius: 30px; box-shadow: var(--sombra); font-size: 21px; line-height: 1.4; }
+.adulto-folha h1 { font-size: 40px; margin-bottom: 12px; }
+.adulto-folha h2 { font-size: 26px; margin: 22px 0 8px; }
+.adulto-folha ul { padding-left: 26px; display: grid; gap: 6px; }
+.adulto-folha .destaque { background: #fff4d6; border-radius: 18px; padding: 14px 20px; }
+.adulto-folha table { border-collapse: collapse; width: 100%; margin-bottom: 10px; font-size: 19px; }
+.adulto-folha th, .adulto-folha td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 2px solid #e3e9f4; }
+.adulto-som { display: flex; gap: 20px; }
+.chave { display: flex; align-items: center; gap: 12px; padding: 12px 22px; border: 4px solid var(--navy); border-radius: 999px; font-size: 21px; font-weight: 700; background: #e3e9f4; box-shadow: 0 4px 0 var(--navy); }
+.chave svg { width: 28px; height: 28px; }
+.chave.ligada { background: var(--menta); }

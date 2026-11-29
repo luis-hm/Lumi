@@ -81,7 +81,7 @@ function Palco({ ctx }: { ctx: Ctx }) {
     <>
       <img className="prop" src="/cena/bandeirinhas.svg" alt="" style={{ left: 0, top: 104, width: 1280 }} />
       {festa && BALOES.map(([c, x, y, w], i) => (
-        <button key={c} className={`prop balao-festa ${pulou === i ? 'pulou' : ''} ${passo === 'transicao' ? 'chamando' : ''}`} style={{ left: x, top: y, width: w }}
+        <button key={c} className={`prop balao-festa ${pulou === i ? 'pulou' : ''} ${passo === 'transicao' || passo === 'abertura' ? 'chamando' : ''}`} style={{ left: x, top: y, width: w }}
           disabled={passo !== 'abertura' && passo !== 'transicao'} onClick={() => tocarBalao(i)} onAnimationEnd={() => setPulou(-1)} aria-label="Balão">
           <img src={`/cena/balao-${c}.svg`} alt="" />
         </button>
@@ -106,7 +106,7 @@ function Palco({ ctx }: { ctx: Ctx }) {
         ? <LumiAbafador cor={ctx.cor} x={l[1]} y={l[2]} h={l[3]} abafador={abafador} />
         : <Lumi pose={l[0]} cor={ctx.cor} x={l[1]} y={l[2]} h={l[3]} />)}
       <TopBar agora={!pausando ? (passo === 'abertura' ? 'festa' : 'parabens') : festa ? 'parabens' : 'cantinho'} depois={passo === 'abertura' ? 'parabens' : 'festa'}
-        progresso={passo === 'abertura' ? anel.p : 1} alerta={(anel.leve && passo === 'abertura') || passo === 'transicao'} onCasa={ctx.onCasa} />
+        progresso={passo === 'abertura' ? anel.p : 1} alerta={(anel.leve && passo === 'abertura') || passo === 'transicao'} />
       {passo === 'abertura' && anel.leve && <AvisoLeve />}
       {l && <Balao texto={ctx.fala} x={cantinho ? 360 : fazendo ? 600 : 430} y={passo === 'abertura' && anel.leve ? 200 : 170} w={cantinho ? 560 : fazendo ? 520 : 600} />}
 
@@ -127,11 +127,11 @@ function Palco({ ctx }: { ctx: Ctx }) {
 export default {
   id: 'barulho', nome: 'Barulho demais', card: '/ui/cena-barulho.svg',
   emocoes: [['preocupado', 'Preocupado'], ['bravo', 'Bravo'], ['triste', 'Triste']],
-  alvo: 'preocupado', sente: 'preocupado, porque o barulho tá forte demais pra mim',
+  alvo: 'preocupado', sente: 'Eu tô me sentindo preocupado, porque o barulho tá forte demais pra mim.',
   estrategias: [['ouvidos', 'Tapar os ouvidos'], ['pausa', 'Pedir uma pausa'], ['cantinho', 'Ir pro cantinho']],
   pergunta: 'O que pode me ajudar quando tem barulho demais?',
   final: (t) => ({
-    a: 'Conseguimos! Eu cuidei do meu ouvido e voltei pra festa.',
+    a: 'Eu cuidei do meu ouvido e voltei pra festa.',
     b: t('E você? O que você faz quando tem barulho demais?', 'E vocês? O que vocês fazem quando tem barulho demais?'),
     c: t('Agora eu vou brincar com os balões. Tchau!', 'Agora eu vou brincar com os balões. Tchau, turma!'),
   }),

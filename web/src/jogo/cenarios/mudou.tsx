@@ -7,7 +7,9 @@ import { Balao, Icone, Lumi, NOME, TopBar, type Atividade, type Pose } from '../
 // Cenário 2 "Mudou o plano" (docs/CENARIOS.md): Roda → Parque, mas choveu. O cartão de mudança entra na agenda.
 type Plano = 'parque' | 'mudou' | 'massinha' | 'desenhar'
 const FUNDO: Record<string, string> = { roda: '#e3f1fb', parque: '#e2f5df', mudou: 'var(--sol)', casa: '#fde3ec', massinha: '#f1e6ff', desenhar: '#ffe9d6' }
-const HORA = { massinha: 'da massinha', desenhar: 'de desenhar' }
+// Frases inteiras (sem montar texto) para a voz gravada achar o áudio de cada uma.
+const NA_SALA = { massinha: 'No lugar do parque, massinha na sala!', desenhar: 'No lugar do parque, desenhar na sala!' }
+const HORA = { massinha: 'Agora é hora da massinha. O parque fica pra outro dia. Tchau!', desenhar: 'Agora é hora de desenhar. O parque fica pra outro dia. Tchau!' }
 const CORPO = 'Meu coração ficou batendo rápido. Eu não sei o que vai acontecer agora.'
 
 function Cartao({ a, className = '', onClick }: { a: Atividade; className?: string; onClick?: () => void }) {
@@ -47,7 +49,7 @@ function Palco({ ctx }: { ctx: Ctx }) {
     }[est!]!)])
     if (passo === 'transicao') return ctx.roteiro([300, () => {
       if (plano === 'mudou') (sfx.vira(), setPlano('massinha'))
-      ctx.dizer(t(`No lugar do parque, ${NOME[novo].toLowerCase()} na sala! Toca no cartão pra gente ir.`, `No lugar do parque, ${NOME[novo].toLowerCase()} na sala! Vamos?`))
+      ctx.dizer(`${NA_SALA[novo]} ${t('Toca no cartão pra gente ir.', 'Vamos?')}`)
     }])
   }, [passo])
 
@@ -63,7 +65,7 @@ function Palco({ ctx }: { ctx: Ctx }) {
   }
   function ir() {
     sfx.toque()
-    ctx.final.current = { ...cenario.final(t), c: `Agora é hora ${HORA[novo]}. O parque fica pra outro dia. Tchau!` }
+    ctx.final.current = { ...cenario.final(t), c: HORA[novo] }
     ctx.ir('conseguimos')
   }
 
@@ -87,7 +89,7 @@ function Palco({ ctx }: { ctx: Ctx }) {
     <>
       {chuva && <img className="prop" src="/cena/chuva.svg" alt="" style={{ left: 1046, top: 0, width: 234 }} />}
       {l && <Lumi pose={l[0]} cor={ctx.cor} x={l[1]} y={l[2]} h={l[3]} />}
-      <TopBar agora="roda" depois={depois} progresso={passo === 'abertura' ? anel.p : 1} alerta={(anel.leve && passo === 'abertura') || plano === 'mudou' || passo === 'transicao'} onCasa={ctx.onCasa} />
+      <TopBar agora="roda" depois={depois} progresso={passo === 'abertura' ? anel.p : 1} alerta={(anel.leve && passo === 'abertura') || plano === 'mudou' || passo === 'transicao'} />
       {passo === 'abertura' && anel.leve && <AvisoLeve />}
 
       {l && fazendo !== 'respirar' && (
@@ -125,13 +127,13 @@ function Palco({ ctx }: { ctx: Ctx }) {
 const cenario = {
   id: 'mudou', nome: 'Mudou o plano', card: '/ui/cena-mudou.svg',
   emocoes: [['preocupado', 'Preocupado'], ['bravo', 'Bravo'], ['feliz', 'Feliz']],
-  alvo: 'preocupado', sente: 'preocupado, porque o plano mudou',
+  alvo: 'preocupado', sente: 'Eu tô me sentindo preocupado, porque o plano mudou.',
   estrategias: [['agenda', 'Olhar a agenda'], ['planob', 'Outra brincadeira'], ['respirar', 'Respirar 3 vezes']],
   pergunta: 'O que pode me ajudar quando o plano muda?',
   final: (t) => ({
-    a: 'Conseguimos! O plano mudou e deu tudo certo.',
+    a: 'O plano mudou. Foi difícil, mas a gente fez junto.',
     b: t('E você? O que você faz quando o plano muda?', 'E vocês? O que vocês fazem quando o plano muda?'),
-    c: 'Agora é hora da massinha. O parque fica pra outro dia. Tchau!',
+    c: HORA.massinha,
   }),
   Palco,
 } satisfies Cenario

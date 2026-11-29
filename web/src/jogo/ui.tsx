@@ -1,5 +1,5 @@
 import type { CSSProperties, ReactNode } from 'react'
-import { falarDeNovo, sfx } from './som'
+import { sfx } from './som'
 
 export type Cor = 'azul' | 'vermelho' | 'verde' | 'amarelo'
 export type Pose = 'acenando' | 'brincando' | 'comemorando' | 'respirando' | 'triste_pensativo' | 'triste_sentando' | 'apontando' | 'pensando'
@@ -18,8 +18,17 @@ export function Balao({ texto, x, y, w = 460, cauda = 'esquerda' }: { texto: str
   return <div key={texto} className={`balao cauda-${cauda}`} style={{ left: x, top: y, width: w }}>{texto}</div>
 }
 
-export function Botao({ children, onClick, tom = 'principal', style }: { children: ReactNode; onClick: () => void; tom?: 'principal' | 'secundario' | 'sol'; style?: CSSProperties }) {
-  return <button className={`botao botao-${tom}`} style={style} onClick={() => (sfx.toque(), onClick())}>{children}</button>
+export function Botao({ children, onClick, tom = 'principal', style, className = '' }: { children: ReactNode; onClick: () => void; tom?: 'principal' | 'secundario' | 'sol'; style?: CSSProperties; className?: string }) {
+  return <button className={`botao botao-${tom} ${className}`} style={style} onClick={() => (sfx.toque(), onClick())}>{children}</button>
+}
+
+// Comando fixo: ícone + palavra, sempre no mesmo lugar (parecer da psicologia, sugestões 2 e 3).
+export function Comando({ icone, nome, onClick }: { icone: Parameters<typeof Icone>[0]['nome']; nome: string; onClick: () => void }) {
+  return (
+    <button className="comando" onClick={() => (sfx.toque(), onClick())}>
+      <span className="redondo"><Icone nome={icone} /></span>{nome}
+    </button>
+  )
 }
 
 export type Atividade = 'brincar' | 'guardar' | 'roda' | 'parque' | 'massinha' | 'desenhar' | 'mudou' | 'fila' | 'minhavez' | 'festa' | 'parabens' | 'cantinho' | 'casa'
@@ -29,10 +38,10 @@ export const NOME: Record<Atividade, string> = {
 }
 
 // Rotina visual: Agora → Depois. O anel do "Agora" enche com o tempo: é o aviso antecipado (a criança vê o fim chegando).
-export function TopBar({ agora, depois, progresso, alerta, onCasa }: { agora: Atividade; depois: Atividade; progresso?: number; alerta?: boolean; onCasa: () => void }) {
+// Os comandos (sair, de novo, pausa, ajuda) ficam no motor da cena, fixos, fora daqui.
+export function TopBar({ agora, depois, progresso, alerta }: { agora: Atividade; depois: Atividade; progresso?: number; alerta?: boolean }) {
   return (
     <div className="topbar">
-      <button className="redondo" aria-label="Início" onClick={() => (sfx.toque(), onCasa())}><Icone nome="casa" /></button>
       <div className="rotina">
         <div className="chip chip-agora" style={{ '--p': progresso ?? 1 } as CSSProperties}>
           <span className="chip-icone"><Icone nome={agora} /></span>
@@ -44,14 +53,13 @@ export function TopBar({ agora, depois, progresso, alerta, onCasa }: { agora: At
           <span><small>Depois</small>{NOME[depois]}</span>
         </div>
       </div>
-      <button className="redondo" aria-label="Ouvir de novo" onClick={falarDeNovo}><Icone nome="som" /></button>
     </div>
   )
 }
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 // Os ícones de atividade são os mesmos do componente ActivityChip do canvas Doop (página Cenários TEA/TDAH).
-export function Icone({ nome }: { nome: 'casa' | 'som' | 'seta' | 'estrela' | 'repetir' | 'play' | 'pincel' | Atividade }) {
+export function Icone({ nome }: { nome: 'casa' | 'som' | 'seta' | 'estrela' | 'repetir' | 'play' | 'pincel' | 'pausa' | 'ajuda' | 'tempo' | 'adulto' | Atividade }) {
   const d: Record<string, ReactNode> = {
     casa: <path {...P} d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5" />,
     som: <><path {...P} fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z" /><path {...P} d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></>,
@@ -59,6 +67,10 @@ export function Icone({ nome }: { nome: 'casa' | 'som' | 'seta' | 'estrela' | 'r
     estrela: <path fill="currentColor" stroke="#2C3755" strokeWidth={1.6} strokeLinejoin="round" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" />,
     repetir: <path {...P} strokeWidth={3} d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" />,
     play: <path fill="currentColor" d="M8 5.5v13l10.5-6.5z" />,
+    pausa: <><rect fill="currentColor" x="6" y="5" width="4.2" height="14" rx="1.4" /><rect fill="currentColor" x="13.8" y="5" width="4.2" height="14" rx="1.4" /></>,
+    ajuda: <path {...P} d="M8 13.5V6.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8.5c0 3.8-2.4 6.5-6 6.5-2.4 0-3.9-1.1-5.3-3.2L4 14.6a1.5 1.5 0 0 1 2.5-1.7L8 15" />,
+    tempo: <><circle {...P} cx="12" cy="13" r="8" /><path {...P} d="M12 8.5V13l3 2M9.5 2.5h5" /></>,
+    adulto: <><circle {...P} cx="9" cy="6.5" r="3" /><path {...P} d="M3.5 21v-3.5c0-3 2.4-5 5.5-5s5.5 2 5.5 5V21" /><circle {...P} cx="17.5" cy="11" r="2.2" /><path {...P} d="M14.8 21v-2.5c0-1.9 1.2-3.3 2.7-3.3s2.7 1.4 2.7 3.3V21" /></>,
     pincel: <><circle {...P} cx="12" cy="12" r="8.5" /><circle cx="8.5" cy="10" r="1.6" fill="#F26B6B" /><circle cx="12" cy="7.6" r="1.6" fill="#FFC93C" /><circle cx="15.5" cy="10" r="1.6" fill="#6CC17A" /><circle cx="14" cy="14.5" r="1.6" fill="#4A86E8" /></>,
     brincar: <><rect {...P} x="4" y="13" width="7" height="7" rx="1" /><rect {...P} x="13" y="13" width="7" height="7" rx="1" /><path {...P} d="m12 4 4 6H8z" /></>,
     guardar: <><rect {...P} x="3.5" y="5" width="17" height="4.5" rx="1" /><path {...P} d="M5 9.5V19h14V9.5M10 13h4" /></>,

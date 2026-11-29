@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, type FC } from 'react'
-import { alternarVoz, dur, estaMudo, falar, falarDeNovo, sfx } from './som'
-import { Balao, Icone, Lumi, type Cor } from './ui'
+import { alternarVoz, dur, estaMudo, falar, falarDeNovo, pausar, sfx } from './som'
+import { Balao, Botao, Comando, Icone, Lumi, type Cor } from './ui'
 
 // Motor da cena (doc §3.1, docs/CENARIOS.md): abertura → sinal → emoção → estratégia → fazer junto → transição → conseguimos.
 // O motor cuida do que é igual em todo cenário (emoção, estratégia, final, teatro, voz). O resto é o Palco de cada cenário.
-// Nenhum passo tem erro: toda escolha leva ao mesmo final positivo (RF10, R-IHC09).
+// Nenhum passo tem erro: toda escolha leva ao mesmo final (RF10, R-IHC09). Nenhuma emoção é a "certa" e o final
+// não promete que o Lumi ficou bem: ele tentou um jeito de se cuidar, junto (parecer da psicologia, docs/MELHORIAS.md).
 export type Passo = 'abertura' | 'sinal' | 'emocao' | 'estrategia' | 'fazer' | 'transicao' | 'conseguimos'
 type Opcao = readonly [string, string]
 export type Final = { a: string; b: string; c: string }
@@ -19,11 +20,13 @@ export type Ctx = {
   acao: { current?: () => void } // teatro: o que a tecla faz quando a cena não está esperando (tocar no que está "chamando")
   final: { current?: Final } // o Palco pode trocar as falas do final (ex.: a brincadeira escolhida)
   onCasa: () => void
+  pausado: boolean // a criança tocou em Pausa ou Ajuda
+  maisTempo: () => void // fim da estratégia: "mais um tempo, ajuda ou continuar?"
 }
 
 export type Cenario = {
   id: string; nome: string; card: string
-  emocoes: readonly Opcao[]; alvo: string; sente: string // o que o Lumi diz que sente depois da escolha da criança
+  emocoes: readonly Opcao[]; alvo: string; sente: string // a frase em que o Lumi diz o que ele sente, depois da escolha da criança
   estrategias: readonly Opcao[]; pergunta: string
   final: (t: Ctx['t']) => Final
   Palco: FC<{ ctx: Ctx }>
@@ -31,6 +34,12 @@ export type Cenario = {
 
 // Passos que o motor desenha (Lumi, véu e balão); nos outros quem desenha é o Palco.
 export const doMotor = (p: Passo) => p === 'emocao' || p === 'estrategia' || p === 'conseguimos'
+
+const ESPERA = 1500 // depois de perguntar, o Lumi espera antes de ler as opções (tempo de resposta)
+// Todas as emoções são permitidas; o limite é para a ação (parecer da psicologia, §2.3).
+const LIMITE = 'Sentir raiva pode acontecer. A gente não pode machucar. A gente pode respirar, pedir ajuda ou se afastar um pouco.'
+const TEMPO: readonly Opcao[] = [['tempo', 'Mais um tempo'], ['ajuda', 'Pedir ajuda'], ['seguir', 'Continuar']]
+const PARADA = { pausa: 'Tudo bem. Eu espero você.', ajuda: 'Vamos chamar um adulto? Mostra este cartão.' }
 
 // teatro: a professora conduz a cena projetada. Nada avança sozinho; espaço/→/PageDown (o passador de slides) avança,
 // ←/PageUp ou R repete a fala, 1–3 escolhe, V liga/desliga a voz, Esc sai.
@@ -45,10 +54,13 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
   const [tchau, setTchau] = useState(false)
   const [proximo, setProximo] = useState<() => void>()
   const [mudo, setMudo] = useState(estaMudo)
+  const [tempo, setTempo] = useState(false) // painel "mais um tempo / ajuda / continuar"
+  const [parada, setParada] = useState<keyof typeof PARADA>() // tela de Pausa ou de Ajuda por cima da cena
   const timers = useRef<ReturnType<typeof setTimeout>[]>([])
   const acao = useRef<() => void>(undefined)
   const final = useRef<Final>(undefined)
-  useEffect(() => () => timers.current.forEach(clearTimeout), [])
+  const leitura = useRef<() => void>(undefined)
+  useEffect(() => () => (timers.current.forEach(clearTimeout), leitura.current?.(), pausar(false, false)), [])
 
   const dizer = (t: string) => (setFala(t), falar(t))
   const t = (crianca: string, turma: string) => (teatro ? turma : crianca)
@@ -61,11 +73,11 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
     const ts = r.map(([ms, f]) => setTimeout(f, ms))
     return () => ts.forEach(clearTimeout)
   }
-  const ctx: Ctx = { passo, estrategia, teatro, cor, fala, dizer, t, seguir, roteiro, ir: setPasso, acao, final, onCasa: onSair }
+  const ctx: Ctx = { passo, estrategia, teatro, cor, fala, dizer, t, seguir, roteiro, ir: setPasso, acao, final, onCasa: onSair, pausado: !!parada, maisTempo }
 
   // A criança não lê: o Lumi faz a pergunta e depois lê cada opção, destacando a que está falando.
   const apresentar = (pergunta: string, opcoes: readonly Opcao[]) => {
-    let ms = 300 + dur(pergunta)
+    let ms = 300 + dur(pergunta) + ESPERA
     const leituras = opcoes.map(([, nome], i): [number, () => void] => {
       const em = ms
       ms += dur(nome) + 300
@@ -102,10 +114,10 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
     sfx.toque()
     setEmocao(id)
     setDestaque(-1)
-    // Acolhe e nomeia, nunca corrige: o Lumi diz o que ele sente (vocabulário emocional).
-    const resposta = id === cen.alvo
-      ? `${nome}! ${t('Você percebeu', 'Vocês perceberam')}. Eu tô ${cen.sente}.`
-      : `${nome}... obrigado por me ajudar! Eu acho que tô ${cen.sente}.`
+    // Acolhe e nomeia, nunca corrige: qualquer carinha "pode ser". Depois o Lumi diz o que ele sente (vocabulário
+    // emocional), lembrando que a mesma situação não dá a mesma emoção em todo mundo.
+    const raiva = id === 'bravo' || cen.alvo === 'bravo'
+    const resposta = `${nome}? Pode ser. Cada um sente de um jeito. ${cen.sente}${raiva ? ' ' + LIMITE : ''}`
     dizer(resposta)
     seguir(() => setPasso('estrategia'), dur(resposta) + 500)
   }
@@ -115,9 +127,36 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
     sfx.toque()
     setEstrategia(id)
     setDestaque(-1)
-    dizer(`${nome}. Boa ideia!`)
-    seguir(() => setPasso('fazer'), 1800)
+    // comentário que acompanha a ação, não outra pergunta; e o Lumi faz junto (co-regulação)
+    const f = `${nome}. Boa escolha. ${t('Eu faço com você.', 'Eu faço com vocês.')}`
+    dizer(f)
+    seguir(() => setPasso('fazer'), dur(f) + 300)
   }
+
+  // Fim da estratégia: ninguém precisa ficar bem na hora. "Você tentou uma maneira de se cuidar. Quer mais um tempo ou quer ajuda?"
+  function maisTempo() {
+    setTempo(true)
+    leitura.current = apresentar(t('A gente tentou um jeito de se cuidar. Quer mais um tempo, ajuda, ou vamos continuar?',
+      'A gente tentou um jeito de se cuidar. Mais um tempo, ajuda, ou vamos continuar?'), TEMPO)
+  }
+  function escolherTempo(id: string) {
+    leitura.current?.()
+    setDestaque(-1)
+    if (id === 'ajuda') return parar('ajuda') // o painel continua: depois da ajuda a criança escolhe de novo
+    setTempo(false)
+    if (id === 'seguir') return setPasso('transicao')
+    const f = t('Tudo bem. Eu espero com você.', 'Tudo bem. Eu espero com vocês.')
+    dizer(f)
+    seguir(maisTempo, dur(f) + 5000) // ponytail: espera fixa; a estratégia não se repete (cada Palco guarda o próprio estado)
+  }
+
+  // Pausa e Ajuda: comunicação funcional. A cena fica coberta e calada; ao voltar, o Lumi repete a última fala.
+  function parar(tipo: keyof typeof PARADA) {
+    pausar(true)
+    setParada(tipo)
+    falar(PARADA[tipo], false)
+  }
+  const voltar = () => (setParada(undefined), pausar(false))
 
   // --- teatro: controle pelo teclado / passador de slides
   function avancar() {
@@ -129,7 +168,10 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
     const tecla = (e: KeyboardEvent) => {
       const k = e.key
       const n = /^[1-9]$/.test(k) ? +k - 1 : -1
-      if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(k)) avancar()
+      const segue = [' ', 'Enter', 'ArrowRight', 'PageDown'].includes(k)
+      if (parada && (segue || k === 'Escape')) voltar()
+      else if (tempo && (segue || TEMPO[n])) escolherTempo(segue ? 'seguir' : TEMPO[n][0])
+      else if (segue) avancar()
       else if (['ArrowLeft', 'PageUp', 'r', 'R'].includes(k)) falarDeNovo()
       else if (k === 'v' || k === 'V') setMudo(alternarVoz())
       else if (k === 'Escape') onSair()
@@ -156,7 +198,7 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
       {passo === 'emocao' && (
         <div className="painel escolhas" style={{ left: 520, top: 330, width: 620 }}>
           {cen.emocoes.map(([id, nome], i) => (
-            <button key={id} className={`opcao emocao ${emocao === id ? 'escolhida' : ''} ${emocao && id === cen.alvo ? 'lumi-sente' : ''} ${destaque === i ? 'destaque' : ''}`}
+            <button key={id} className={`opcao emocao ${emocao === id ? 'escolhida' : ''} ${destaque === i ? 'destaque' : ''}`}
               disabled={!!emocao && emocao !== id} onClick={() => escolherEmocao(id, nome)}>
               <img src={`/ui/emocao-${id}.webp`} alt="" /><span>{nome}</span>
             </button>
@@ -177,17 +219,51 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
 
       {passo === 'conseguimos' && (
         <div className="painel final" style={{ left: 600, top: 130, width: 620 }}>
-          <h1 className="titulo">Conseguimos!</h1>
+          <h1 className="titulo">A gente fez junto!</h1>
+          {/* o sentimento diminui, não some: a mesma carinha, menor (não "calmo") */}
           <div className="arco">
             <figure><img src={`/ui/emocao-${cen.alvo}.webp`} alt="" /><figcaption>Antes</figcaption></figure>
             <span className="arco-seta"><Icone nome="seta" /></span>
-            <figure><img src="/ui/emocao-calmo.webp" alt="" /><figcaption>Agora</figcaption></figure>
+            <figure className="menor"><img src={`/ui/emocao-${cen.alvo}.webp`} alt="" /><figcaption>Agora: um pouquinho</figcaption></figure>
             <figure className="adesivo"><img src={cen.card} alt="" /><figcaption>Novo adesivo!</figcaption></figure>
           </div>
         </div>
       )}
       {/* a pergunta final também fica escrita: é o roteiro de conversa para o adulto */}
       {passo === 'conseguimos' && <Balao texto={fala} x={600} y={560} w={620} />}
+
+      {tempo && (
+        <>
+          <div className="veu" />
+          <div className="painel tempo">
+            {TEMPO.map(([id, nome], i) => (
+              <Botao key={id} tom={id === 'seguir' ? 'sol' : 'principal'} className={destaque === i ? 'destaque' : ''} onClick={() => escolherTempo(id)}>
+                <Icone nome={id === 'seguir' ? 'seta' : (id as 'tempo' | 'ajuda')} />{nome}
+              </Botao>
+            ))}
+          </div>
+        </>
+      )}
+
+      {/* comandos fixos, sempre no mesmo lugar, com ícone e palavra (no teatro ficam escondidos) */}
+      <div className="comandos esquerda"><Comando icone="casa" nome="Sair" onClick={onSair} /></div>
+      <div className="comandos">
+        <Comando icone="som" nome="De novo" onClick={falarDeNovo} />
+        <Comando icone="pausa" nome="Pausa" onClick={() => parar('pausa')} />
+        <Comando icone="ajuda" nome="Ajuda" onClick={() => parar('ajuda')} />
+      </div>
+
+      {parada && (
+        <div className="parada">
+          <Lumi pose={parada === 'pausa' ? 'respirando' : 'acenando'} cor={cor} x={110} y={170} h={480} />
+          <div className="painel parada-painel">
+            <span className="parada-icone"><Icone nome={parada} /></span>
+            <h1 className="titulo">{parada === 'pausa' ? 'Pausa' : 'Ajuda'}</h1>
+            <p>{PARADA[parada]}</p>
+            <Botao tom="sol" onClick={voltar}>Voltar<Icone nome="play" /></Botao>
+          </div>
+        </div>
+      )}
 
       {/* HUD discreto pra professora: a cena está parada esperando ela avançar / a voz está desligada */}
       {teatro && (

@@ -94,7 +94,7 @@ function Palco({ ctx }: { ctx: Ctx }) {
 
       {passo === 'fazer' && <div className="veu" />}
       {l && <Lumi pose={l[0]} cor={ctx.cor} x={l[1]} y={l[2]} h={l[3]} />}
-      <TopBar agora={minha ? 'minhavez' : 'fila'} depois={minha ? 'fila' : 'minhavez'} progresso={minha ? 1 : vez} alerta={vez >= 1} onCasa={ctx.onCasa} />
+      <TopBar agora={minha ? 'minhavez' : 'fila'} depois={minha ? 'fila' : 'minhavez'} progresso={minha ? 1 : vez} alerta={vez >= 1} />
       {l && <Balao texto={ctx.fala} x={440} y={132} w={600} />}
 
       {fazendo === 'ampulheta' && (
@@ -120,7 +120,7 @@ function Palco({ ctx }: { ctx: Ctx }) {
 export default {
   id: 'esperar', nome: 'Esperar a vez', card: '/ui/cena-esperar.webp',
   emocoes: [['bravo', 'Bravo'], ['triste', 'Triste'], ['calmo', 'Calmo']],
-  alvo: 'bravo', sente: 'bravo, porque eu quero muito a minha vez. Esperar é difícil',
+  alvo: 'bravo', sente: 'Eu tô me sentindo bravo, porque eu quero muito a minha vez. Esperar é difícil.',
   estrategias: [['ampulheta', 'Olhar a ampulheta'], ['apertar', 'Apertar as mãos'], ['cantar', 'Cantar baixinho']],
   pergunta: 'O que pode me ajudar a esperar a minha vez?',
   final: (t) => ({

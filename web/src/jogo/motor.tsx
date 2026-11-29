@@ -13,10 +13,10 @@ export function useAnel(ctx: Ctx, avisoLeve: string) {
   const [teto, setTeto] = useState(ctx.teatro ? 0 : 1)
   const [leve, setLeve] = useState(false)
   useEffect(() => {
-    if (ctx.passo !== 'abertura') return
+    if (ctx.passo !== 'abertura' || ctx.pausado) return
     const id = setInterval(() => setP((x) => Math.min(teto, x + 100 / (ctx.teatro ? ENCHER_TEATRO_MS : ABERTURA_MS))), 100)
     return () => clearInterval(id)
-  }, [ctx.passo, teto])
+  }, [ctx.passo, teto, ctx.pausado])
   useEffect(() => {
     if (ctx.passo !== 'abertura') return
     if (p >= 0.5 && !leve) (setLeve(true), sfx.sino(), ctx.dizer(avisoLeve))
@@ -88,8 +88,9 @@ export function useTecla(ctx: Ctx, f: (() => void) | undefined) {
   useEffect(() => void (ctx.acao.current = f))
 }
 
-// Fim da estratégia: o Lumi diz como está (o sentimento diminui, não some) e a cena segue para a transição.
-export const pronto = (ctx: Ctx, fala: string) => (ctx.dizer(fala), ctx.seguir(() => ctx.ir('transicao'), dur(fala) + 400))
+// Fim da estratégia: o Lumi diz como está (o sentimento diminui, não some) e pergunta se a criança quer mais um tempo,
+// ajuda ou continuar (co-regulação: ninguém precisa ficar bem na hora). O motor desenha essa pergunta.
+export const pronto = (ctx: Ctx, fala: string) => (ctx.dizer(fala), ctx.seguir(ctx.maisTempo, dur(fala) + 400))
 
 export const AvisoLeve = () => <div className="aviso aviso-leve"><span className="ampulheta" />Daqui a pouquinho...</div>
 export const AvisoForte = ({ icone, texto }: { icone: Atividade; texto: string }) => (

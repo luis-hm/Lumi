@@ -1,4 +1,6 @@
-// Voz (speechSynthesis pt-BR) + efeitos sonoros (WebAudio). Feedback sempre em 2 canais (R-IHC05).
+// Voz + efeitos sonoros (WebAudio). Feedback sempre em 2 canais (R-IHC05).
+// Voz: se todas as frases da fala têm áudio gravado em /voz (tools/vozes.py), toca os arquivos, frase por frase,
+// com uma pausa entre elas. Senão, usa a voz do sistema (speechSynthesis pt-BR), como antes.
 let ultima = ''
 let voz: SpeechSynthesisVoice | undefined
 const acharVoz = () => {
@@ -8,30 +10,82 @@ const acharVoz = () => {
 acharVoz()
 speechSynthesis.onvoiceschanged = acharVoz
 
+// Mesma regra do tools/vozes.py: a chave de uma frase ignora maiúsculas e a pontuação do fim.
+export const frases = (texto: string) => texto.trim().split(/(?<=[.!?…])\s+/)
+export const chave = (frase: string) => frase.toLowerCase().replace(/\s+/g, ' ').replace(/[\s.!?…,:;]+$/, '').trim()
+const PAUSA_FRASE = 350
+let gravadas: Record<string, { f: string; ms: number }> = {}
+fetch('/voz/falas.json').then((r) => (r.ok ? r.json() : {})).then((m) => (gravadas = m)).catch(() => {})
+const audios = (texto: string) => {
+  const fs = frases(texto).map((f) => gravadas[chave(f)])
+  return fs.every(Boolean) ? (fs as { f: string; ms: number }[]) : undefined
+}
+
+// Preferências do adulto (tela "Para o adulto"): voz e efeitos se desligam separados.
+const PREF = 'lumi-som'
+const pref: { voz: boolean; efeitos: boolean } = { voz: true, efeitos: true, ...JSON.parse(localStorage.getItem(PREF) ?? '{}') }
+export const preferencias = () => ({ ...pref })
+export function ajustar(p: Partial<typeof pref>) {
+  Object.assign(pref, p)
+  localStorage.setItem(PREF, JSON.stringify(pref))
+  if (!pref.voz) calar()
+}
+
 // Teatro: a professora pode desligar a voz e fazer ela mesma a voz do Lumi (o balão continua como roteiro).
 let mudo = false
 export const estaMudo = () => mudo
 export const alternarVoz = () => ((mudo = !mudo) && calar(), mudo)
 
+// Pausa (botão da criança): cala tudo; ao voltar, o Lumi repete a última fala.
+let pausado = false
+export function pausar(p: boolean, repetir = true) {
+  pausado = p
+  if (p) calar()
+  else if (repetir) falarDeNovo()
+}
+
+let tocando: HTMLAudioElement | undefined
+let vez = 0 // cada fala nova invalida a sequência anterior
+
 // lembrar=false: fala avulsa (leitura de opção) que o "ouvir de novo" não deve repetir no lugar da pergunta.
 export function falar(texto: string, lembrar = true) {
   if (lembrar) ultima = texto
-  speechSynthesis.cancel()
-  if (mudo) return
+  calar()
+  if (mudo || !pref.voz || (pausado && lembrar)) return // na pausa só fala a tela de pausa (avulsa)
+  const gravado = audios(texto)
+  if (gravado) {
+    const minha = ++vez
+    const tocar = (i: number) => {
+      if (minha !== vez || i >= gravado.length) return
+      tocando = new Audio(`/voz/${gravado[i].f}`)
+      tocando.onended = () => setTimeout(() => tocar(i + 1), PAUSA_FRASE)
+      tocando.play().catch(() => {})
+    }
+    return tocar(0)
+  }
   const u = new SpeechSynthesisUtterance(texto)
   u.lang = 'pt-BR'
   if (voz) u.voice = voz
-  u.rate = 0.95
+  u.rate = 0.9
   u.pitch = 1.2
   speechSynthesis.speak(u)
 }
 export const falarDeNovo = () => ultima && falar(ultima)
-export const calar = () => speechSynthesis.cancel()
-// ponytail: duração estimada pela fala (onend do Chrome não é confiável); trocar por áudio gravado se a equipe gravar.
-export const dur = (texto: string) => 900 + texto.length * 65
+export function calar() {
+  vez++
+  tocando?.pause()
+  speechSynthesis.cancel()
+}
+// Duração da fala, usada para encadear a cena. Com áudio gravado é a duração real; sem ele, estimada
+// (ponytail: onend do Chrome não é confiável).
+export function dur(texto: string) {
+  const g = audios(texto)
+  return g ? g.reduce((s, a) => s + a.ms + PAUSA_FRASE, 300) : 900 + texto.length * 70
+}
 
 let ctx: AudioContext | undefined
-function tom(freq: number, inicio: number, dura: number, tipo: OscillatorType = 'sine', vol = 0.2) {
+function tom(freq: number, inicio: number, dura: number, tipo: OscillatorType = 'sine', vol = 0.2, ataque = 0.02) {
+  if (!pref.efeitos || pausado) return
   ctx ??= new AudioContext()
   const t = ctx.currentTime + inicio
   const o = ctx.createOscillator()
@@ -39,7 +93,7 @@ function tom(freq: number, inicio: number, dura: number, tipo: OscillatorType = 
   o.type = tipo
   o.frequency.value = freq
   g.gain.setValueAtTime(0.0001, t)
-  g.gain.exponentialRampToValueAtTime(vol, t + 0.02)
+  g.gain.exponentialRampToValueAtTime(vol, t + ataque)
   g.gain.exponentialRampToValueAtTime(0.0001, t + dura)
   o.connect(g).connect(ctx.destination)
   o.start(t)
@@ -48,6 +102,7 @@ function tom(freq: number, inicio: number, dura: number, tipo: OscillatorType = 
 
 // Ruído suave (chuva, palmas da festa). ponytail: volumes baixos de propósito: o cenário "barulho demais" é para crianças sensíveis a som.
 function ruido(inicio: number, dura: number, vol: number, corte = 1200) {
+  if (!pref.efeitos || pausado) return
   ctx ??= new AudioContext()
   const t = ctx.currentTime + inicio
   const buf = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * dura), ctx.sampleRate)
@@ -69,8 +124,9 @@ function ruido(inicio: number, dura: number, vol: number, corte = 1200) {
 export const sfx = {
   toque: () => (tom(660, 0, 0.09), tom(990, 0.05, 0.12)),
   bloco: () => tom(300, 0, 0.14, 'triangle', 0.25),
-  sino: () => (tom(784, 0, 1.4, 'sine', 0.22), tom(1047, 0.4, 1.6, 'sine', 0.18)),
-  festa: () => [523, 659, 784, 1047, 1319].forEach((f, i) => tom(f, i * 0.11, 0.35, 'triangle', 0.16)),
+  // sino e festa entram devagar e baixos: nenhum som de susto (parecer da psicologia, sugestão 5)
+  sino: () => (tom(784, 0, 1.6, 'sine', 0.16, 0.18), tom(1047, 0.4, 1.8, 'sine', 0.12, 0.18)),
+  festa: () => [523, 659, 784, 1047].forEach((f, i) => tom(f, i * 0.14, 0.4, 'sine', 0.09, 0.06)),
   respira: (subindo: boolean) => tom(subindo ? 392 : 294, 0, 3.2, 'sine', 0.07),
   chuva: () => ruido(0, 3, 0.05, 900),
   palmas: () => [0, 0.2, 0.4, 0.55, 0.7, 0.9, 1.05, 1.2].forEach((s) => ruido(s, 0.09, 0.07, 3000)),

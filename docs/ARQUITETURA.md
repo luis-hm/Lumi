@@ -21,7 +21,8 @@ CENA: brincar junto (anel do "Agora" enche) → aviso leve "daqui a pouquinho"
     → sinal de transição (visual + sino) → Lumi fica triste
     → criança identifica a emoção (Lumi acolhe e dá nome ao que sente)
     → criança escolhe a estratégia → faz junto com o Lumi
-    → guarda os brinquedos (a transição em si) → Conseguimos! (antes→agora, adesivo)
+    → "mais um tempo, ajuda ou continuar?" (ninguém precisa ficar bem na hora)
+    → guarda os brinquedos (a transição em si) → A gente fez junto! (antes→agora um pouquinho, adesivo)
     → "E você?" (pergunta para a criança, pausa para o adulto conversar)
     → Lumi se despede e o jogo volta sozinho ao início (o jogo também acaba)
 ```
@@ -35,9 +36,12 @@ CENA: brincar junto (anel do "Agora" enche) → aviso leve "daqui a pouquinho"
 | Estratégia | O Lumi lê cada opção em voz alta (destacando). A criança escolhe respirar, contar ou dar tchau. | T3, RF06–07 |
 | Fazer junto | Respirar: toca no balão 3x. Contar: toca nos números 1–5. Tchau: toca em cada bloco. (Cada cenário tem as suas, ver abaixo.) | T4, RF08 |
 | Guardar | Toca nos blocos, que voam para a caixa. | T5 |
-| Conseguimos | Vê a carinha de antes (triste) e a de agora (calmo) e ganha o adesivo. | RF09, RF11, RF12 |
+| Mais um tempo | Escolhe esperar mais (o Lumi espera junto), pedir ajuda ou continuar. | parecer da psicologia |
+| A gente fez junto | Vê a carinha de antes e a mesma carinha menor ("agora: um pouquinho") e ganha o adesivo. O sentimento diminui, não some. | RF09, RF11, RF12 |
 
-Regras que não mudam: nenhum caminho de erro (RF10, R-IHC09), todo toque responde na hora com som
+Comandos fixos em toda cena, com ícone e palavra: **Sair**, **De novo**, **Pausa** (cobre a cena; o Lumi espera) e **Ajuda** (cartão para chamar um adulto). A tela **Para o adulto** abre segurando o logo por 2 s. Ver [MELHORIAS.md](MELHORIAS.md).
+
+Regras que não mudam: nenhum caminho de erro e nenhuma emoção "certa" (RF10, R-IHC09), todo toque responde na hora com som
 e movimento (R-IHC05, R-IHC10), opções balançam após 8 s sem toque (dica sem cobrança) e a fala
 sempre aparece em balão (legenda para o adulto).
 
@@ -81,8 +85,8 @@ em SVG no estilo da equipe, no canvas Doop, página "Cenários TEA/TDAH". O Lumi
 |---|---|
 | App | Next.js (App Router) + React + TypeScript, sem backend. O jogo é um Client Component carregado com `ssr: false` (usa voz, áudio e localStorage). Palco fixo de 1280×720 escalado para a tela. |
 | Estado | `useState` por tela. `src/jogo/Cena.tsx` é o motor da cena (passos, emoção, estratégia, final, teatro); cada cenário é um arquivo em `src/jogo/cenarios/` com seus dados e o seu `Palco` (cenário, objetos, falas). Peças comuns (anel, respirar, contar) em `motor.tsx`. |
-| Voz | `speechSynthesis` em pt-BR (voz do sistema). Trocar por mp3 gravado se a equipe gravar. |
-| Sons | WebAudio (sino, toque, bloco, festa, chuva, palmas, notas) em `som.ts`. Sem arquivos. Volume baixo de propósito. |
+| Voz | Áudio gravado com Gemini TTS (voz Leda) em `public/voz/`, gerado por `tools/vozes.py`; frase sem áudio cai na voz do sistema (`speechSynthesis` pt-BR). |
+| Sons | WebAudio (sino, toque, bloco, festa, chuva, palmas, notas) em `som.ts`. Sem arquivos. Volume baixo e entrada suave, sem susto. Voz e efeitos se desligam separados na tela do adulto. |
 | Progresso | `localStorage`: cor do Lumi e adesivos. |
 | Arte | `tools/assets.py` converte a pasta do Drive em `web/public/` (recorta o fundo verde dos vídeos, separa sprites, recolore o Lumi nas 4 cores e limpa o tapete). |
 
@@ -97,6 +101,12 @@ npm run dev                     # desenvolvimento
 ```
 
 Para abrir por link em qualquer notebook: importar a pasta `web/` na Vercel (projeto Next, sem configuração).
+
+Para gravar a voz do Lumi (só as frases novas; precisa de uma chave em https://aistudio.google.com/apikey):
+
+```bash
+GEMINI_API_KEY=... python3 -I tools/vozes.py     # --listar mostra as frases, --teste confere a extração
+```
 
 Para regenerar a arte depois de mudanças no Drive, baixe a pasta `lumi_designs` (com os vídeos em `v/`)
 e rode `python -I tools/assets.py <pasta> web/public` (precisa de pillow, numpy, scipy e av).
