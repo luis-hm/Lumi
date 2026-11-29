@@ -26,7 +26,7 @@ como obrigação de **parar de sentir**. O Lumi ensina possibilidades; quem regu
 | Menos elementos ao mesmo tempo | — | Na pergunta "mais um tempo", some o que era da estratégia; Pausa e Ajuda cobrem a cena inteira |
 | Sem sons repentinos | Sino e festa com ataque seco | Sino e festa entram devagar e mais baixos |
 | Música e efeitos ajustáveis | Só a voz desligava (no teatro) | Voz e efeitos se desligam separados, na tela do adulto |
-| Voz acolhedora e natural | Voz do sistema | Voz gravada com Gemini TTS (voz Leda, "devagar, calma, acolhedora"), gerada por `tools/vozes.py`. Sem a gravação, continua a voz do sistema |
+| Voz acolhedora e natural | Voz do sistema | Voz gravada com edge-tts (Francisca, mais lenta e mais aguda, escolhida ouvindo amostras de 3 vozes), um mp3 por frase, gerada por `tools/vozes.py` |
 | Orientação para pais e educadores | Não havia | Tela **Para o adulto** (segurar o logo por 2 s): jogar junto, esperar a resposta, não existe carinha certa, perguntas de conversa e objeto da sala por cenário, cuidados, chaves de som |
 
 ## Referências de como as escolas fazem

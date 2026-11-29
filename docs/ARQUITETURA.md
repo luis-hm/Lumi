@@ -85,7 +85,7 @@ em SVG no estilo da equipe, no canvas Doop, página "Cenários TEA/TDAH". O Lumi
 |---|---|
 | App | Next.js (App Router) + React + TypeScript, sem backend. O jogo é um Client Component carregado com `ssr: false` (usa voz, áudio e localStorage). Palco fixo de 1280×720 escalado para a tela. |
 | Estado | `useState` por tela. `src/jogo/Cena.tsx` é o motor da cena (passos, emoção, estratégia, final, teatro); cada cenário é um arquivo em `src/jogo/cenarios/` com seus dados e o seu `Palco` (cenário, objetos, falas). Peças comuns (anel, respirar, contar) em `motor.tsx`. |
-| Voz | Áudio gravado com Gemini TTS (voz Leda) em `public/voz/`, gerado por `tools/vozes.py`; frase sem áudio cai na voz do sistema (`speechSynthesis` pt-BR). |
+| Voz | Áudio gravado com edge-tts (Francisca, mais lenta e mais aguda) em `public/voz/`, um mp3 por frase, gerado por `tools/vozes.py`; frase sem áudio cai na voz do sistema (`speechSynthesis` pt-BR). |
 | Sons | WebAudio (sino, toque, bloco, festa, chuva, palmas, notas) em `som.ts`. Sem arquivos. Volume baixo e entrada suave, sem susto. Voz e efeitos se desligam separados na tela do adulto. |
 | Progresso | `localStorage`: cor do Lumi e adesivos. |
 | Arte | `tools/assets.py` converte a pasta do Drive em `web/public/` (recorta o fundo verde dos vídeos, separa sprites, recolore o Lumi nas 4 cores e limpa o tapete). |
@@ -102,11 +102,14 @@ npm run dev                     # desenvolvimento
 
 Para abrir por link em qualquer notebook: importar a pasta `web/` na Vercel (projeto Next, sem configuração).
 
-Para gravar a voz do Lumi (só as frases novas; precisa de uma chave em https://aistudio.google.com/apikey):
+Depois de mudar ou criar falas, grave a voz das frases novas (grátis, sem chave) e faça commit de `web/public/voz`:
 
 ```bash
-GEMINI_API_KEY=... python3 -I tools/vozes.py     # --listar mostra as frases, --teste confere a extração
+pip install edge-tts
+python -I tools/vozes.py     # --listar mostra as frases, --teste confere a extração
 ```
+
+Deploy: push na `main` publica sozinho em https://lumi.codehub.systems (Coolify, via webhook do GitHub).
 
 Para regenerar a arte depois de mudanças no Drive, baixe a pasta `lumi_designs` (com os vídeos em `v/`)
 e rode `python -I tools/assets.py <pasta> web/public` (precisa de pillow, numpy, scipy e av).

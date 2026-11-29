@@ -1,39 +1,31 @@
-"""Gera a voz gravada do Lumi com o Gemini TTS (o mesmo motor de voz do Google AI Studio).
+"""Gera a voz gravada do Lumi com o edge-tts (vozes neurais da Microsoft, grátis e sem chave).
 
-Lê todas as falas do código do jogo (web/src/jogo), divide em frases e grava um .wav por frase em
+Lê todas as falas do código do jogo (web/src/jogo), divide em frases e grava um .mp3 por frase em
 web/public/voz, com o índice falas.json. O jogo (som.ts) toca os arquivos quando todas as frases de uma
 fala têm áudio; senão, usa a voz do sistema. Rodar de novo só grava as frases novas.
 
-    GEMINI_API_KEY=... python3 -I tools/vozes.py          # grava o que falta
-    python3 -I tools/vozes.py --listar                    # só mostra as frases
-    python3 -I tools/vozes.py --teste                     # confere a extração
+    pip install edge-tts
+    python -I tools/vozes.py              # grava o que falta
+    python -I tools/vozes.py --listar     # só mostra as frases
+    python -I tools/vozes.py --teste      # confere a extração
 
-Trocar a voz: LUMI_VOZ=Achird (e apagar web/public/voz para regravar tudo).
+Trocar a voz ou o jeito: mude VOZ/VELOCIDADE/TOM e apague web/public/voz para regravar tudo.
 """
-import base64
+import asyncio
 import hashlib
 import json
-import os
 import pathlib
 import re
 import sys
-import time
-import urllib.error
-import urllib.request
-import wave
-from array import array
 
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 FONTES = RAIZ / 'web/src/jogo'
 SAIDA = RAIZ / 'web/public/voz'
-MODELO = os.environ.get('LUMI_MODELO', 'gemini-2.5-flash-preview-tts')
-# Leda é a voz "jovem" do Gemini: combina com um personagem criança. Alternativas calmas: Sulafat (calorosa), Achird (amigável).
-VOZ = os.environ.get('LUMI_VOZ', 'Leda')
-ESTILO = ('Leia em português do Brasil, devagar, com voz calma, acolhedora e natural, '
-          'como um personagem amigo falando com uma criança de 4 anos:')
+# Francisca "personagem": mais lenta e mais aguda (escolhida pela equipe entre Francisca, Thalita e Antonio).
+VOZ, VELOCIDADE, TOM = 'pt-BR-FranciscaNeural', '-15%', '+25Hz'
+KBPS = 48  # o edge-tts entrega mp3 mono 24 kHz a 48 kbps (taxa constante): a duração sai do tamanho
 IGNORAR = {'Adulto.tsx'}  # texto para o adulto ler, não fala
 TECLAS = {'Enter', 'Escape', 'ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp'}
-TAXA = 24000  # o Gemini TTS devolve PCM 16 bits mono a 24 kHz
 
 
 # Mesma regra de frases() e chave() em web/src/jogo/som.ts.
@@ -56,43 +48,45 @@ def extrair():
         cod = re.sub(r'(^|\s)//.*', '', cod)
         for aspas in ("'", '"', '`'):
             for lit in re.findall(f'{aspas}((?:[^{aspas}\\\\\\n]|\\\\.)*){aspas}', cod):
+                # o texto começa com maiúscula (ou com um ${} de template); as frases do meio podem não começar
+                # ("Ah... agora é a vez do amigo.")
+                if not re.match(r'[A-ZÀ-Ý] ?[a-zà-ÿ]|\$\{', lit.strip()) or lit in TECLAS:
+                    continue
                 for f in frases(lit):
-                    if (re.match(r'[A-ZÀ-Ý] ?[a-zà-ÿ]', f) and f not in TECLAS
-                            and not re.search(r'[${}\'"`<>/=#()\[\]]', f)):
+                    if re.search(r'[a-zà-ÿ]', f) and not re.search(r'[${}\'"`<>/=#()\[\]]', f):
                         achadas.setdefault(chave(f), f)
     return achadas
 
 
-def gravar_pcm(texto, api):
-    corpo = {
-        'contents': [{'parts': [{'text': f'{ESTILO} {texto}'}]}],
-        'generationConfig': {'responseModalities': ['AUDIO'],
-                             'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': VOZ}}}},
-    }
-    req = urllib.request.Request(
-        f'https://generativelanguage.googleapis.com/v1beta/models/{MODELO}:generateContent',
-        data=json.dumps(corpo).encode(), headers={'Content-Type': 'application/json', 'x-goog-api-key': api})
-    for tentativa in range(6):
-        try:
-            with urllib.request.urlopen(req, timeout=120) as r:
-                dados = json.load(r)
-            return base64.b64decode(dados['candidates'][0]['content']['parts'][0]['inlineData']['data'])
-        except urllib.error.HTTPError as e:
-            if e.code in (429, 500, 503):  # limite por minuto do plano gratuito: espera e tenta de novo
-                time.sleep(20 * (tentativa + 1))
-                continue
-            sys.exit(f'Gemini respondeu {e.code}: {e.read().decode()[:400]}')
-    sys.exit('Desisti depois de 6 tentativas (limite diário da API?). Rode de novo mais tarde: continua de onde parou.')
+async def gravar(falas):
+    try:
+        import edge_tts
+    except ImportError:
+        sys.exit('Instale o edge-tts: pip install edge-tts')
+    SAIDA.mkdir(parents=True, exist_ok=True)
+    indice_arq = SAIDA / 'falas.json'
+    antigo = json.loads(indice_arq.read_text()) if indice_arq.exists() else {}
+    indice, vez = {}, asyncio.Semaphore(6)
 
+    async def uma(k, f):
+        nome = hashlib.sha1(k.encode()).hexdigest()[:12] + '.mp3'
+        arq = SAIDA / nome
+        if not (k in antigo and arq.exists()):
+            async with vez:
+                for tentativa in range(4):
+                    try:
+                        await edge_tts.Communicate(f, VOZ, rate=VELOCIDADE, pitch=TOM).save(str(arq))
+                        break
+                    except Exception as e:  # rede instável: tenta de novo
+                        if tentativa == 3:
+                            raise SystemExit(f'falhou em "{f}": {e}')
+                        await asyncio.sleep(2 * (tentativa + 1))
+            print(f'gravou: {f}')
+        indice[k] = {'f': nome, 'ms': round(arq.stat().st_size * 8 / KBPS)}
 
-def aparar(pcm):
-    """Tira o silêncio do começo e do fim (o tempo da cena vem da duração do áudio)."""
-    a = array('h', pcm)
-    alto = [i for i, v in enumerate(a) if abs(v) > 600]
-    if not alto:
-        return a
-    folga = TAXA // 12
-    return a[max(0, alto[0] - folga): alto[-1] + folga]
+    await asyncio.gather(*(uma(k, f) for k, f in falas.items()))
+    indice_arq.write_text(json.dumps(dict(sorted(indice.items())), ensure_ascii=False, indent=0))
+    print(f'{len(indice)} frases com voz em {SAIDA}')
 
 
 def main():
@@ -102,25 +96,7 @@ def main():
         return print(f'\n{len(falas)} frases', file=sys.stderr)
     if '--teste' in sys.argv:
         return teste(falas)
-    api = os.environ.get('GEMINI_API_KEY') or sys.exit('Defina GEMINI_API_KEY (crie em https://aistudio.google.com/apikey).')
-    SAIDA.mkdir(parents=True, exist_ok=True)
-    indice_arq = SAIDA / 'falas.json'
-    antigo = json.loads(indice_arq.read_text()) if indice_arq.exists() else {}
-    indice = {}
-    for n, (k, f) in enumerate(falas.items(), 1):
-        nome = hashlib.sha1(k.encode()).hexdigest()[:12] + '.wav'
-        if k in antigo and (SAIDA / nome).exists():
-            indice[k] = antigo[k]
-            continue
-        print(f'[{n}/{len(falas)}] {f}')
-        amostras = aparar(gravar_pcm(f, api))
-        with wave.open(str(SAIDA / nome), 'wb') as w:
-            w.setnchannels(1), w.setsampwidth(2), w.setframerate(TAXA)
-            w.writeframes(amostras.tobytes())
-        indice[k] = {'f': nome, 'ms': round(len(amostras) * 1000 / TAXA)}
-        indice_arq.write_text(json.dumps(indice, ensure_ascii=False, indent=0))  # salva a cada frase: dá pra parar e continuar
-    indice_arq.write_text(json.dumps(indice, ensure_ascii=False, indent=0))
-    print(f'{len(indice)} frases com voz em {SAIDA}')
+    asyncio.run(gravar(falas))
 
 
 def teste(falas):
@@ -137,6 +113,7 @@ def teste(falas):
         'Aqui no cantinho tá quietinho. Ainda tô um pouquinho preocupado, mas já tô melhor.',
         'Eba! Agora eu sou verde!',
         'A gente tentou um jeito de se cuidar. Quer mais um tempo, ajuda, ou vamos continuar?',
+        'Ah... agora é a vez do amigo.',
         'Tchau!', 'Cinco', 'Mais um tempo',
     ]
     faltam = [f for t in montadas for f in frases(t) if chave(f) not in falas]
