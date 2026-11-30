@@ -40,14 +40,14 @@ estratégia e na tela final.
 | **Não substituir a mediação adulta** | Não havia nada para o adulto | Tela **Para o adulto** e botão **Ajuda** ("Vamos chamar um adulto?") |
 
 <p align="center">
-  <img src="img/v1/conseguimos.png" alt="Versão 1: Conseguimos! com triste → calmo" width="400">
-  <img src="img/final.jpg" alt="Versão 2: A gente fez junto! só com o adesivo" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/v1/conseguimos.png" alt="Versão 1: Conseguimos! com triste → calmo" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/final.jpg" alt="Versão 2: A gente fez junto! só com o adesivo" width="400">
   <br><sub>Tela final: versão 1 (triste → calmo) e versão 2 (só o adesivo)</sub>
 </p>
 
 <p align="center">
-  <img src="img/tempo.jpg" alt="Mais um tempo, pedir ajuda ou continuar" width="400">
-  <img src="img/ajuda.jpg" alt="Tela de Ajuda: vamos chamar um adulto?" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/tempo.jpg" alt="Mais um tempo, pedir ajuda ou continuar" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/ajuda.jpg" alt="Tela de Ajuda: vamos chamar um adulto?" width="400">
   <br><sub>Novo: "mais um tempo, ajuda ou continuar?" e a tela de Ajuda</sub>
 </p>
 
@@ -65,8 +65,8 @@ estratégia e na tela final.
 | **Comunicação funcional** ("ajuda", "pausa", "de novo", "quero sair") | Não havia | Botões **Ajuda**, **Pausa**, **De novo** e **Sair** |
 
 <p align="center">
-  <img src="img/v1/escolher.png" alt="Versão 1: escolher situação" width="400">
-  <img src="img/escolher.jpg" alt="Versão 2: escolher situação com Início e Som" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/v1/escolher.png" alt="Versão 1: escolher situação" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/escolher.jpg" alt="Versão 2: escolher situação com Início e Som" width="400">
   <br><sub>Escolha da situação: versão 1 e versão 2 (comandos Início e Som com nome)</sub>
 </p>
 
@@ -87,8 +87,8 @@ A voz foi primeiro mais lenta (-15%). A equipe pediu mais rápida, e ela ficou n
 | Em todo cenário, o Lumi aparecia **triste** na hora da emoção, mesmo quando o que ele sentia era raiva ou preocupação | Animações novas da equipe: **Lumi bravo** (braços cruzados) em *Esperar a vez* e **Lumi preocupado** (gota de suor) em *Barulho demais*, nas 4 cores |
 
 <p align="center">
-  <img src="img/sinal-bravo.jpg" alt="Lumi bravo esperando o balanço" width="400">
-  <img src="img/emocao-preocupado.jpg" alt="Lumi preocupado no barulho" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/sinal-bravo.jpg" alt="Lumi bravo esperando o balanço" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/emocao-preocupado.jpg" alt="Lumi preocupado no barulho" width="400">
   <br><sub>Lumi bravo (Esperar a vez) e Lumi preocupado (Barulho demais)</sub>
 </p>
 
@@ -103,7 +103,7 @@ Tela nova, aberta **segurando o logo por 2 segundos**, para a criança não entr
   mudança, ampulheta, abafador e cartão de pausa);
 - cuidados (nunca usar durante a crise) e as chaves de **voz** e **efeitos**.
 
-<p align="center"><img src="img/adulto.jpg" alt="Tela Para o adulto" width="560"></p>
+<p align="center"><img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/adulto.jpg" alt="Tela Para o adulto" width="560"></p>
 
 ## 6. Outras mudanças
 

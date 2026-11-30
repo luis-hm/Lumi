@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/img/escolher.jpg" alt="Tela de escolha de situação com os 4 cenários" width="720">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/escolher.jpg" alt="Tela de escolha de situação com os 4 cenários" width="720">
 </p>
 
 **Jogue agora:** <https://lumi.codehub.systems> · **Modo teatro (turma):** <https://lumi.codehub.systems/?teatro>
@@ -69,7 +69,7 @@ O que mudou e por quê está em [docs/MUDANCAS.md](docs/MUDANCAS.md).
 
 ### Início
 
-<img src="docs/img/inicio.jpg" alt="Tela inicial" width="480" align="right">
+<img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/inicio.jpg" alt="Tela inicial" width="480" align="right">
 
 Logo, o Lumi acenando e dois botões grandes: **Iniciar** e **Cor do Lumi**. No canto superior direito fica o botão
 **Som**, que liga e desliga todo o som do jogo. No canto inferior, uma dica discreta para o adulto: segurar o logo
@@ -79,7 +79,7 @@ por 2 segundos abre a tela **Para o adulto**.
 
 ### Cor do Lumi
 
-<img src="docs/img/cor.jpg" alt="Escolha da cor do Lumi" width="480" align="right">
+<img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/cor.jpg" alt="Escolha da cor do Lumi" width="480" align="right">
 
 A criança escolhe o Lumi azul, vermelho, verde ou amarelo. Cada opção tem o **nome da cor escrito** e falado ("Eba!
 Agora eu sou verde!"). A escolha fica salva e vale para todas as poses e animações.
@@ -88,7 +88,7 @@ Agora eu sou verde!"). A escolha fica salva e vale para todas as poses e animaç
 
 ### Escolher a situação
 
-<img src="docs/img/escolher.jpg" alt="Escolher a situação" width="480" align="right">
+<img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/escolher.jpg" alt="Escolher a situação" width="480" align="right">
 
 Os 4 cenários aparecem como cartões ilustrados com o nome. O Lumi aponta e convida: "Escolhe um momento do meu dia
 pra gente viver junto!". Quem já jogou um cenário vê uma **estrela** no cartão (o adesivo ganho).
@@ -97,7 +97,7 @@ pra gente viver junto!". Quem já jogou um cenário vê uma **estrela** no cart�
 
 ### Cena: abertura, aviso e sinal
 
-<img src="docs/img/abertura.jpg" alt="Abertura da cena com aviso leve" width="480" align="right">
+<img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/abertura.jpg" alt="Abertura da cena com aviso leve" width="480" align="right">
 
 A cena começa com uma atividade gostosa (montar a torre, olhar a agenda, ver o balanço, a festa). No topo, a
 **rotina visual Agora → Depois** mostra o que está acontecendo e o que vem depois. O anel do **Agora** vai enchendo:
@@ -107,13 +107,13 @@ guardar os brinquedos!"). Logo depois o Lumi diz o que sente **no corpo** ("Minh
 <br clear="right">
 
 <p align="center">
-  <img src="docs/img/sinal.jpg" alt="Sinal de transição" width="400">
-  <img src="docs/img/sinal-bravo.jpg" alt="Lumi bravo esperando a vez" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/sinal.jpg" alt="Sinal de transição" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/sinal-bravo.jpg" alt="Lumi bravo esperando a vez" width="400">
 </p>
 
 ### Como o Lumi está se sentindo?
 
-<img src="docs/img/emocao.jpg" alt="Escolha da emoção" width="480" align="right">
+<img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/emocao.jpg" alt="Escolha da emoção" width="480" align="right">
 
 O Lumi pergunta, espera um pouco e lê cada carinha em voz alta, destacando a que está lendo. São **3 carinhas por
 cenário**, escolhidas para aquela situação. **Toda escolha é aceita**: "Triste? Pode ser. Cada um sente de um
@@ -124,7 +124,7 @@ A gente não pode machucar."
 
 ### O que a gente pode tentar?
 
-<img src="docs/img/estrategia.jpg" alt="Escolha da estratégia" width="480" align="right">
+<img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/estrategia.jpg" alt="Escolha da estratégia" width="480" align="right">
 
 Três estratégias em cartões ilustrados, também lidas em voz alta. Cada cenário tem pelo menos uma **de corpo**
 (respirar, apertar as mãos) e uma **de pedir** (cartão de pausa, olhar a agenda). Ao escolher, o Lumi comenta:
@@ -135,8 +135,8 @@ Três estratégias em cartões ilustrados, também lidas em voz alta. Cada cená
 ### Fazer junto
 
 <p align="center">
-  <img src="docs/img/fazer-respirar.jpg" alt="Respirar no balão" width="400">
-  <img src="docs/img/fazer-ampulheta.jpg" alt="Virar a ampulheta" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/fazer-respirar.jpg" alt="Respirar no balão" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/fazer-ampulheta.jpg" alt="Virar a ampulheta" width="400">
 </p>
 
 A criança faz a estratégia junto com o Lumi, tocando na tela: o balão enche e esvazia no ritmo da respiração, os
@@ -146,7 +146,7 @@ pouquinho triste, mas agora eu consigo."
 
 ### Mais um tempo, ajuda ou continuar?
 
-<img src="docs/img/tempo.jpg" alt="Mais um tempo, pedir ajuda ou continuar" width="480" align="right">
+<img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/tempo.jpg" alt="Mais um tempo, pedir ajuda ou continuar" width="480" align="right">
 
 Ninguém precisa ficar bem na hora. O Lumi pergunta: "A gente tentou um jeito de se cuidar. Quer mais um tempo,
 ajuda, ou vamos continuar?"
@@ -160,8 +160,8 @@ ajuda, ou vamos continuar?"
 ### A transição e o final
 
 <p align="center">
-  <img src="docs/img/transicao.jpg" alt="Guardar os blocos na caixa do depois" width="400">
-  <img src="docs/img/final.jpg" alt="A gente fez junto! com o adesivo" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/transicao.jpg" alt="Guardar os blocos na caixa do depois" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/final.jpg" alt="A gente fez junto! com o adesivo" width="400">
 </p>
 
 A criança faz a transição de verdade: guarda os blocos na **caixa do depois** ("eles vão me esperar"), escolhe a
@@ -172,8 +172,8 @@ brincar?"), espera a conversa com o adulto, se despede, e o jogo volta sozinho a
 ### Pausa e Ajuda
 
 <p align="center">
-  <img src="docs/img/pausa.jpg" alt="Tela de pausa" width="400">
-  <img src="docs/img/ajuda.jpg" alt="Tela de ajuda" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/pausa.jpg" alt="Tela de pausa" width="400">
+  <img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/ajuda.jpg" alt="Tela de ajuda" width="400">
 </p>
 
 Disponíveis a qualquer momento da cena. **Pausa** cobre a cena inteira, cala o jogo e para o anel do tempo ("Tudo
@@ -181,7 +181,7 @@ bem. Eu espero você."). **Ajuda** mostra um cartão para chamar um adulto. Ao *
 
 ### Para o adulto
 
-<img src="docs/img/adulto.jpg" alt="Tela Para o adulto" width="480" align="right">
+<img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/adulto.jpg" alt="Tela Para o adulto" width="480" align="right">
 
 Aberta segurando o logo por 2 segundos. Explica como usar o jogo **junto** com a criança:
 
@@ -196,7 +196,7 @@ durante a crise) e as chaves separadas de **voz** e **efeitos**.
 
 ### Modo teatro
 
-<img src="docs/img/teatro.jpg" alt="Modo teatro" width="480" align="right">
+<img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/teatro.jpg" alt="Modo teatro" width="480" align="right">
 
 Pelo link `/?teatro`. O Lumi fala com "vocês", os botões somem da tela projetada e a cena espera a professora a cada
 passo. Uma setinha amarela no canto avisa que a cena está esperando.
