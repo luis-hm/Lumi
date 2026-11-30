@@ -60,6 +60,7 @@ O que mudou e por quê está em [docs/MUDANCAS.md](docs/MUDANCAS.md).
 | Palco | CSS puro | Palco fixo de 1280×720 escalado para qualquer tela; animações em CSS |
 | Voz | **edge-tts** (voz neural Francisca, pt-BR) | 234 frases gravadas em mp3 por `tools/vozes.py`; sem gravação, cai na voz do sistema (`speechSynthesis`) |
 | Efeitos | **WebAudio** | Sino, toque, chuva, palmas e notas gerados em código, sem arquivos, com volume baixo |
+| Música | *Happy Lullaby*, de cynicmusic ([CC0](https://opengameart.org/content/happy-lullaby-song17)) | Canção de ninar com sinos, em loop e bem baixa, tocada pelo WebAudio |
 | Progresso | `localStorage` | Cor do Lumi, adesivos ganhos e preferências de som |
 | Arte | Arte da equipe + **Python** (Pillow, NumPy, SciPy, PyAV) | `tools/assets.py` recorta o fundo verde dos vídeos, gera as animações e recolore o Lumi nas 4 cores |
 | Props | SVG desenhado no **Doop** | Agenda, ampulheta, balanço, abafador, cabana, cartões de estratégia |
@@ -175,7 +176,7 @@ Aberta segurando o logo por 2 segundos. Explica como usar o jogo **junto** com a
 - lembrar que não existe carinha certa.
 
 Também traz, para cada cenário, a **pergunta de conversa** e o **objeto para a sala**, os cuidados (nunca usar
-durante a crise) e as chaves separadas de **voz** e **efeitos**.
+durante a crise) e as chaves separadas de **voz**, **efeitos** e **música**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/adulto.jpg" alt="Tela Para o adulto" width="640"></p>
 
@@ -203,6 +204,7 @@ passo. Uma setinha amarela no canto avisa que a cena está esperando.
 - **Estratégias interativas:** respirar, contar, dar tchau, olhar a agenda, escolher outra brincadeira, virar a
   ampulheta, apertar as mãos, cantar, pôr o abafador, mostrar o cartão de pausa, ir para o cantinho.
 - **Co-regulação:** "mais um tempo / ajuda / continuar" no fim de cada estratégia.
+- **Música de fundo** suave, que fica mais baixa quando o Lumi fala e some na Pausa.
 - **Comandos fixos** em toda cena: Sair, Som, De novo, Pausa, Ajuda.
 - **Personalização:** 4 cores do Lumi, com todas as animações recoloridas.
 - **Adesivos** por cenário concluído, guardados no navegador.
@@ -268,7 +270,7 @@ flowchart TD
 | **Tempo de resposta** | Pausa de 1,5 s depois de cada pergunta; nada exige pressa; o anel para durante a Pausa |
 | **Alvos de toque grandes** | Botões de 84 px e objetos de pelo menos 78 px no palco, com espaço entre eles (pensado para tablet) |
 | **Tocável × decorativo** | Tudo que dá para tocar tem contorno e balança de leve; a decoração fica parada |
-| **Controle de som** | Botão **Som / Sem som** em todas as telas; voz e efeitos separados na tela do adulto; sons com entrada suave e volume baixo, sem susto |
+| **Controle de som** | Botão **Som / Sem som** em todas as telas; voz, efeitos e música separados na tela do adulto; a música abaixa enquanto o Lumi fala; sons com entrada suave e volume baixo, sem susto |
 | **Sensibilidade sonora** | No cenário "Barulho demais", o barulho aparece num medidor visual, nunca tocado alto |
 | **Comunicação funcional** | Botões **Ajuda** e **Pausa**, e estratégias "de pedir" (cartão de pausa, chamar um adulto) |
 | **Movimento reduzido** | Com `prefers-reduced-motion` ativado no sistema, as animações são desligadas |

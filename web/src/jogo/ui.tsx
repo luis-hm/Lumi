@@ -40,10 +40,10 @@ export const NOME: Record<Atividade, string> = {
 // Rotina visual: Agora → Depois. O anel do "Agora" enche com o tempo: é o aviso antecipado (a criança vê o fim chegando).
 // Liga/desliga todo o som do jogo (voz e efeitos juntos). O ajuste fino, separado, fica na tela do adulto.
 export function SomBotao() {
-  const ligado = () => { const p = preferencias(); return p.voz || p.efeitos }
+  const ligado = () => { const p = preferencias(); return p.voz || p.efeitos || p.musica }
   const [som, setSom] = useState(ligado)
   function trocar() {
-    ajustar({ voz: !som, efeitos: !som })
+    ajustar({ voz: !som, efeitos: !som, musica: !som })
     setSom(!som)
     if (!som) (sfx.toque(), falarDeNovo())
   }
@@ -75,7 +75,7 @@ export function TopBar({ agora, depois, progresso, alerta }: { agora: Atividade;
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 // Os ícones de atividade são os mesmos do componente ActivityChip do canvas Doop (página Cenários TEA/TDAH).
-export function Icone({ nome }: { nome: 'casa' | 'som' | 'mudo' | 'seta' | 'estrela' | 'repetir' | 'play' | 'pincel' | 'pausa' | 'ajuda' | 'tempo' | 'adulto' | Atividade }) {
+export function Icone({ nome }: { nome: 'casa' | 'som' | 'mudo' | 'seta' | 'estrela' | 'repetir' | 'play' | 'pincel' | 'pausa' | 'ajuda' | 'tempo' | 'adulto' | 'musica' | Atividade }) {
   const d: Record<string, ReactNode> = {
     casa: <path {...P} d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5" />,
     som: <><path {...P} fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z" /><path {...P} d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></>,
@@ -86,6 +86,7 @@ export function Icone({ nome }: { nome: 'casa' | 'som' | 'mudo' | 'seta' | 'estr
     play: <path fill="currentColor" d="M8 5.5v13l10.5-6.5z" />,
     pausa: <><rect fill="currentColor" x="6" y="5" width="4.2" height="14" rx="1.4" /><rect fill="currentColor" x="13.8" y="5" width="4.2" height="14" rx="1.4" /></>,
     ajuda: <path {...P} d="M8 13.5V6.5a1.5 1.5 0 0 1 3 0V12M11 11.5V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8.5c0 3.8-2.4 6.5-6 6.5-2.4 0-3.9-1.1-5.3-3.2L4 14.6a1.5 1.5 0 0 1 2.5-1.7L8 15" />,
+    musica: <><path {...P} d="M9 17.5V6l10-2v11.5" /><circle {...P} fill="currentColor" cx="6.5" cy="17.5" r="2.5" /><circle {...P} fill="currentColor" cx="16.5" cy="15.5" r="2.5" /></>,
     tempo: <><circle {...P} cx="12" cy="13" r="8" /><path {...P} d="M12 8.5V13l3 2M9.5 2.5h5" /></>,
     adulto: <><circle {...P} cx="9" cy="6.5" r="3" /><path {...P} d="M3.5 21v-3.5c0-3 2.4-5 5.5-5s5.5 2 5.5 5V21" /><circle {...P} cx="17.5" cy="11" r="2.2" /><path {...P} d="M14.8 21v-2.5c0-1.9 1.2-3.3 2.7-3.3s2.7 1.4 2.7 3.3V21" /></>,
     pincel: <><circle {...P} cx="12" cy="12" r="8.5" /><circle cx="8.5" cy="10" r="1.6" fill="#F26B6B" /><circle cx="12" cy="7.6" r="1.6" fill="#FFC93C" /><circle cx="15.5" cy="10" r="1.6" fill="#6CC17A" /><circle cx="14" cy="14.5" r="1.6" fill="#4A86E8" /></>,

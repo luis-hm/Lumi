@@ -60,7 +60,7 @@ estratégia e na tela final.
 | **Ícone sempre com palavra; tamanho das letras** | Cores do Lumi sem nome; rótulos de 13 px | Nome embaixo de cada cor; rótulos com pelo menos 17 px |
 | **Diferenciar o que é clicável do decorativo** | Blocos e balões só "chamavam" na hora de guardar | Tudo o que dá para tocar balança de leve desde o começo; a decoração fica parada |
 | **Menos elementos ao mesmo tempo** | O final tinha título, 2 carinhas, seta, adesivo, Lumi e balão | O final tem só título, adesivo, Lumi e balão. Na pergunta "mais um tempo", some o que era da estratégia |
-| **Silenciar o jogo; música e efeitos separados** | Só a professora desligava a voz (tecla V, no teatro) | Botão **Som / Sem som** em todas as telas (desliga tudo); na tela do adulto, **voz** e **efeitos** separados |
+| **Silenciar o jogo; música e efeitos separados** | Só a professora desligava a voz (tecla V, no teatro) | Botão **Som / Sem som** em todas as telas (desliga tudo); na tela do adulto, **voz**, **efeitos** e **música** separados |
 | **Evitar sons repentinos** | Sino e festa com entrada seca | Sino e festa entram devagar e mais baixos |
 | **Comunicação funcional** ("ajuda", "pausa", "de novo", "quero sair") | Não havia | Botões **Ajuda**, **Pausa**, **De novo** e **Sair** |
 
@@ -101,7 +101,7 @@ Tela nova, aberta **segurando o logo por 2 segundos**, para a criança não entr
   existe carinha certa, o limite é para a ação;
 - uma **pergunta de conversa** e o **objeto para a sala** de cada cenário (caixa do depois, agenda com cartão de
   mudança, ampulheta, abafador e cartão de pausa);
-- cuidados (nunca usar durante a crise) e as chaves de **voz** e **efeitos**.
+- cuidados (nunca usar durante a crise) e as chaves de **voz**, **efeitos** e **música**.
 
 <p align="center"><img src="https://raw.githubusercontent.com/luis-hm/Lumi/main/docs/img/adulto.jpg" alt="Tela Para o adulto" width="560"></p>
 
@@ -110,6 +110,8 @@ Tela nova, aberta **segurando o logo por 2 segundos**, para a criança não entr
 - **Deploy:** o jogo está em <https://lumi.codehub.systems>. Todo push na `main` publica sozinho (Coolify, via webhook
   do GitHub). Na versão 1, ele só rodava no notebook.
 - **Correção:** a faixa do sinal ("Hora de guardar os brinquedos!") escapava pela direita enquanto piscava.
+- **Música de fundo:** *Happy Lullaby*, de cynicmusic (CC0, [OpenGameArt](https://opengameart.org/content/happy-lullaby-song17)), uma
+  canção de ninar com sinos. Toca bem baixa, fica mais baixa quando o Lumi fala e some na Pausa. Na versão 1 não havia música.
 - **Pausa** cobre a cena e cala o jogo; ao voltar, o Lumi repete a última fala.
 
 ## Referências de como as escolas fazem
@@ -133,5 +135,4 @@ Tela nova, aberta **segurando o logo por 2 segundos**, para a criança não entr
 - **"Mais um tempo" não repete a estratégia:** o Lumi espera junto e pergunta de novo. Para repetir (respirar mais
   uma vez), cada cenário precisaria reiniciar a própria estratégia.
 - **"Não gostei"**, da lista de comunicação funcional, não virou botão. Hoje o caminho é Sair ou Ajuda.
-- **Música de fundo:** o jogo não tem. Se entrar, já tem o controle separado na tela do adulto.
 - **iPad/iPhone:** não testado. O Safari às vezes bloqueia áudio que começa sem um toque na hora.

@@ -13,7 +13,7 @@ const NA_SALA: [string, string, string][] = [
 
 export default function Adulto({ onSair }: { onSair: () => void }) {
   const [som, setSom] = useState(preferencias)
-  const trocar = (k: 'voz' | 'efeitos') => (ajustar({ [k]: !som[k] }), setSom(preferencias()))
+  const trocar = (k: 'voz' | 'efeitos' | 'musica') => (ajustar({ [k]: !som[k] }), setSom(preferencias()))
   return (
     <div className="tela adulto" style={{ backgroundImage: 'url(/bg/sala-azul.jpg)' }}>
       <div className="adulto-folha">
@@ -57,6 +57,7 @@ export default function Adulto({ onSair }: { onSair: () => void }) {
         <div className="adulto-som">
           <button className={`chave ${som.voz ? 'ligada' : ''}`} onClick={() => trocar('voz')}><Icone nome="som" />Voz do Lumi: {som.voz ? 'ligada' : 'desligada'}</button>
           <button className={`chave ${som.efeitos ? 'ligada' : ''}`} onClick={() => trocar('efeitos')}><Icone nome="estrela" />Efeitos: {som.efeitos ? 'ligados' : 'desligados'}</button>
+          <button className={`chave ${som.musica ? 'ligada' : ''}`} onClick={() => trocar('musica')}><Icone nome="musica" />Música: {som.musica ? 'ligada' : 'desligada'}</button>
         </div>
       </div>
       <Botao tom="sol" style={{ position: 'absolute', right: 40, bottom: 30 }} onClick={onSair}>Voltar<Icone nome="play" /></Botao>

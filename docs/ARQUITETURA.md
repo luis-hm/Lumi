@@ -39,7 +39,7 @@ CENA: brincar junto (anel do "Agora" enche) → aviso leve "daqui a pouquinho"
 | Mais um tempo | Escolhe esperar mais (o Lumi espera junto), pedir ajuda ou continuar. | parecer da psicologia |
 | A gente fez junto | Ganha o adesivo do cenário. Nenhuma carinha de "agora": o final não diz como a criança deve se sentir. | RF09, RF11, RF12 |
 
-Comandos fixos em toda cena, com ícone e palavra: **Sair**, **Som** (liga/desliga voz e efeitos), **De novo**, **Pausa** (cobre a cena; o Lumi espera) e **Ajuda** (cartão para chamar um adulto). A tela **Para o adulto** abre segurando o logo por 2 s. Ver [MUDANCAS.md](MUDANCAS.md).
+Comandos fixos em toda cena, com ícone e palavra: **Sair**, **Som** (liga/desliga voz, efeitos e música), **De novo**, **Pausa** (cobre a cena; o Lumi espera) e **Ajuda** (cartão para chamar um adulto). A tela **Para o adulto** abre segurando o logo por 2 s. Ver [MUDANCAS.md](MUDANCAS.md).
 
 Regras que não mudam: nenhum caminho de erro e nenhuma emoção "certa" (RF10, R-IHC09), todo toque responde na hora com som
 e movimento (R-IHC05, R-IHC10), opções balançam após 8 s sem toque (dica sem cobrança) e a fala
@@ -86,7 +86,8 @@ em SVG no estilo da equipe, no canvas Doop, página "Cenários TEA/TDAH". O Lumi
 | App | Next.js (App Router) + React + TypeScript, sem backend. O jogo é um Client Component carregado com `ssr: false` (usa voz, áudio e localStorage). Palco fixo de 1280×720 escalado para a tela. |
 | Estado | `useState` por tela. `src/jogo/Cena.tsx` é o motor da cena (passos, emoção, estratégia, final, teatro); cada cenário é um arquivo em `src/jogo/cenarios/` com seus dados e o seu `Palco` (cenário, objetos, falas). Peças comuns (anel, respirar, contar) em `motor.tsx`. |
 | Voz | Áudio gravado com edge-tts (Francisca, tom de personagem) em `public/voz/`, um mp3 por frase com a duração real da fala (até a última palavra), baixados todos no início; gerado por `tools/vozes.py`; frase sem áudio cai na voz do sistema (`speechSynthesis` pt-BR). |
-| Sons | WebAudio (sino, toque, bloco, festa, chuva, palmas, notas) em `som.ts`. Sem arquivos. Volume baixo e entrada suave, sem susto. Voz e efeitos se desligam separados na tela do adulto. |
+| Sons | WebAudio (sino, toque, bloco, festa, chuva, palmas, notas) em `som.ts`. Sem arquivos. Volume baixo e entrada suave, sem susto. Voz, efeitos e música se desligam separados na tela do adulto. |
+| Música | `public/musica.mp3`: *Happy Lullaby*, de cynicmusic (CC0, opengameart.org). Loop no WebAudio, volume 0,08, abaixa para 0,03 enquanto o Lumi fala, 0 na Pausa. Começa no primeiro toque. |
 | Progresso | `localStorage`: cor do Lumi e adesivos. |
 | Arte | `tools/assets.py` converte a pasta do Drive em `web/public/` (recorta o fundo verde dos vídeos, separa sprites, recolore o Lumi nas 4 cores e limpa o tapete). |
 

@@ -273,7 +273,7 @@ img { user-select: none; }
 .adulto-folha .destaque { background: #fff4d6; border-radius: 18px; padding: 14px 20px; }
 .adulto-folha table { border-collapse: collapse; width: 100%; margin-bottom: 10px; font-size: 19px; }
 .adulto-folha th, .adulto-folha td { text-align: left; vertical-align: top; padding: 8px 12px; border-bottom: 2px solid #e3e9f4; }
-.adulto-som { display: flex; gap: 20px; }
+.adulto-som { display: flex; flex-wrap: wrap; gap: 14px 20px; }
 .chave { display: flex; align-items: center; gap: 12px; padding: 12px 22px; border: 4px solid var(--navy); border-radius: 999px; font-size: 21px; font-weight: 700; background: #e3e9f4; box-shadow: 0 4px 0 var(--navy); }
 .chave svg { width: 28px; height: 28px; }
 .chave.ligada { background: var(--menta); }

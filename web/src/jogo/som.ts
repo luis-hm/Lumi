@@ -27,14 +27,15 @@ const audios = (texto: string) => {
   return fs.every(Boolean) ? (fs as { f: string; ms: number }[]) : undefined
 }
 
-// Preferências do adulto (tela "Para o adulto"): voz e efeitos se desligam separados.
+// Preferências do adulto (tela "Para o adulto"): voz, efeitos e música se desligam separados.
 const PREF = 'lumi-som'
-const pref: { voz: boolean; efeitos: boolean } = { voz: true, efeitos: true, ...JSON.parse(localStorage.getItem(PREF) ?? '{}') }
+const pref: { voz: boolean; efeitos: boolean; musica: boolean } = { voz: true, efeitos: true, musica: true, ...JSON.parse(localStorage.getItem(PREF) ?? '{}') }
 export const preferencias = () => ({ ...pref })
 export function ajustar(p: Partial<typeof pref>) {
   Object.assign(pref, p)
   localStorage.setItem(PREF, JSON.stringify(pref))
   if (!pref.voz) calar()
+  musica()
 }
 
 // Teatro: a professora pode desligar a voz e fazer ela mesma a voz do Lumi (o balão continua como roteiro).
@@ -46,6 +47,7 @@ export const alternarVoz = () => ((mudo = !mudo) && calar(), mudo)
 let pausado = false
 export function pausar(p: boolean, repetir = true) {
   pausado = p
+  musica()
   if (p) calar()
   else if (repetir) falarDeNovo()
 }
@@ -58,6 +60,9 @@ export function falar(texto: string, lembrar = true) {
   if (lembrar) ultima = texto
   calar()
   if (mudo || !pref.voz || (pausado && lembrar)) return // na pausa só fala a tela de pausa (avulsa)
+  falandoAte = Date.now() + dur(texto)
+  musica()
+  setTimeout(musica, dur(texto))
   const gravado = audios(texto)
   if (gravado) {
     const minha = ++vez
@@ -81,6 +86,8 @@ export function falar(texto: string, lembrar = true) {
 export const falarDeNovo = () => ultima && falar(ultima)
 export function calar() {
   vez++
+  falandoAte = 0
+  musica()
   tocando?.pause()
   speechSynthesis.cancel()
 }
@@ -92,6 +99,35 @@ export function dur(texto: string) {
 }
 
 let ctx: AudioContext | undefined
+
+// Música de fundo: "Happy Lullaby" (cynicmusic, CC0, opengameart.org/content/happy-lullaby-song17). Bem baixa,
+// mais baixa ainda enquanto o Lumi fala, e some na pausa. Começa no primeiro toque (o navegador exige um gesto).
+const MUSICA = 0.08, MUSICA_FALA = 0.03
+let fundo: GainNode | undefined
+let falandoAte = 0
+function musica() {
+  if (!fundo) return
+  const alvo = !pref.musica || pausado ? 0 : Date.now() < falandoAte ? MUSICA_FALA : MUSICA
+  fundo.gain.setTargetAtTime(alvo, fundo.context.currentTime, 0.4) // sobe e desce devagar, sem susto
+}
+async function iniciarMusica() {
+  removeEventListener('pointerdown', iniciarMusica)
+  removeEventListener('keydown', iniciarMusica)
+  const c = (ctx ??= new AudioContext())
+  c.resume()
+  const buf = await fetch('/musica.mp3').then((r) => r.arrayBuffer()).then((b) => c.decodeAudioData(b)).catch(() => undefined)
+  if (!buf) return
+  fundo = c.createGain()
+  fundo.gain.value = 0
+  const src = c.createBufferSource()
+  src.buffer = buf
+  src.loop = true // WebAudio repete sem a falha que o <audio loop> deixa no mp3
+  src.connect(fundo).connect(c.destination)
+  src.start()
+  musica()
+}
+addEventListener('pointerdown', iniciarMusica)
+addEventListener('keydown', iniciarMusica)
 function tom(freq: number, inicio: number, dura: number, tipo: OscillatorType = 'sine', vol = 0.2, ataque = 0.02) {
   if (!pref.efeitos || pausado) return
   ctx ??= new AudioContext()
