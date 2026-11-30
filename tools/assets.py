@@ -67,7 +67,8 @@ def save(im, name, h=520):
     fit(im.crop(im.getbbox()), h).save(OUT / name, 'WEBP', quality=88, alpha_quality=100, method=6); print(name)
 
 # 1) vídeos chroma key -> WebP animado com transparência, recortado no Lumi
-for v in ['acenando', 'brincando', 'comemorando', 'respirando', 'triste_pensativo', 'triste_sentando']:
+# bravo e preocupado: lumi_bravo.mp4 e lumi_preocupado.mp4 da raiz do Drive, salvos em v/ como bravo.mp4 e preocupado.mp4
+for v in ['acenando', 'brincando', 'comemorando', 'respirando', 'triste_pensativo', 'triste_sentando', 'bravo', 'preocupado']:
     c = av.open(str(SRC / 'v' / f'{v}.mp4')); frames = []
     for i, f in enumerate(c.decode(video=0)):
         if i % 3: continue  # 8 fps: as animações são lentas e o arquivo fica 1/3 menor

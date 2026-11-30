@@ -34,13 +34,14 @@ function Palco({ ctx }: { ctx: Ctx }) {
     if (passo === 'sinal') return ctx.roteiro([0, () => {
       setChuva(true)
       sfx.chuva()
-      ctx.dizer('Ih... começou a chover.')
+      const chove = 'Ih... começou a chover.', sem = 'Hoje não vai ter parque.'
+      ctx.dizer(chove)
       ctx.seguir(() => {
         sfx.vira()
         setPlano('mudou')
-        ctx.dizer('Hoje não vai ter parque.')
-        ctx.seguir(() => (setCorpo(true), ctx.dizer(CORPO), ctx.seguir(() => ctx.ir('emocao'), dur(CORPO) + 600)), 2600)
-      }, 2600)
+        ctx.dizer(sem)
+        ctx.seguir(() => (setCorpo(true), ctx.dizer(CORPO), ctx.seguir(() => ctx.ir('emocao'), dur(CORPO) + 600)), Math.max(2600, dur(sem) + 400))
+      }, Math.max(2600, dur(chove) + 400))
     }])
     if (passo === 'fazer') return ctx.roteiro([300, () => ctx.dizer({
       agenda: t('Vamos olhar a agenda de novo? Toca no cartão que mudou.', 'Vamos olhar a agenda de novo? Quem me mostra o cartão que mudou?'),

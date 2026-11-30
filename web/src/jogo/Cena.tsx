@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type FC } from 'react'
 import { alternarVoz, dur, estaMudo, falar, falarDeNovo, pausar, sfx } from './som'
-import { Balao, Botao, Comando, Icone, Lumi, type Cor } from './ui'
+import { Balao, Botao, Comando, Icone, Lumi, SomBotao, type Cor, type Pose } from './ui'
 
 // Motor da cena (doc §3.1, docs/CENARIOS.md): abertura → sinal → emoção → estratégia → fazer junto → transição → conseguimos.
 // O motor cuida do que é igual em todo cenário (emoção, estratégia, final, teatro, voz). O resto é o Palco de cada cenário.
 // Nenhum passo tem erro: toda escolha leva ao mesmo final (RF10, R-IHC09). Nenhuma emoção é a "certa" e o final
-// não promete que o Lumi ficou bem: ele tentou um jeito de se cuidar, junto (parecer da psicologia, docs/MELHORIAS.md).
+// não promete que o Lumi ficou bem: ele tentou um jeito de se cuidar, junto (parecer da psicologia, docs/MUDANCAS.md).
 export type Passo = 'abertura' | 'sinal' | 'emocao' | 'estrategia' | 'fazer' | 'transicao' | 'conseguimos'
 type Opcao = readonly [string, string]
 export type Final = { a: string; b: string; c: string }
@@ -28,6 +28,7 @@ export type Cenario = {
   id: string; nome: string; card: string
   emocoes: readonly Opcao[]; alvo: string; sente: string // a frase em que o Lumi diz o que ele sente, depois da escolha da criança
   estrategias: readonly Opcao[]; pergunta: string
+  pose?: Pose // como o Lumi aparece enquanto a criança escolhe a emoção (padrão: triste pensativo)
   final: (t: Ctx['t']) => Final
   Palco: FC<{ ctx: Ctx }>
 }
@@ -190,7 +191,7 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
       <Palco ctx={ctx} />
 
       {doMotor(passo) && <div className="veu" />}
-      {passo === 'emocao' && <Lumi pose="triste_pensativo" cor={cor} x={70} y={190} h={470} />}
+      {passo === 'emocao' && <Lumi pose={cen.pose ?? 'triste_pensativo'} cor={cor} x={70} y={190} h={470} />}
       {passo === 'estrategia' && <Lumi pose="pensando" cor={cor} x={70} y={190} h={470} />}
       {passo === 'conseguimos' && <Lumi pose={tchau ? 'acenando' : 'comemorando'} cor={cor} x={90} y={160} h={500} className={tchau ? '' : 'pulo'} />}
       {(passo === 'emocao' || passo === 'estrategia') && <Balao texto={fala} x={470} y={150} w={620} />}
@@ -220,13 +221,8 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
       {passo === 'conseguimos' && (
         <div className="painel final" style={{ left: 600, top: 130, width: 620 }}>
           <h1 className="titulo">A gente fez junto!</h1>
-          {/* o sentimento diminui, não some: a mesma carinha, menor (não "calmo") */}
-          <div className="arco">
-            <figure><img src={`/ui/emocao-${cen.alvo}.webp`} alt="" /><figcaption>Antes</figcaption></figure>
-            <span className="arco-seta"><Icone nome="seta" /></span>
-            <figure className="menor"><img src={`/ui/emocao-${cen.alvo}.webp`} alt="" /><figcaption>Agora: um pouquinho</figcaption></figure>
-            <figure className="adesivo"><img src={cen.card} alt="" /><figcaption>Novo adesivo!</figcaption></figure>
-          </div>
+          {/* só o adesivo: nenhuma carinha de "agora", o final não diz como a criança deve estar se sentindo */}
+          <figure className="adesivo"><img src={cen.card} alt="" /><figcaption>Novo adesivo!</figcaption></figure>
         </div>
       )}
       {/* a pergunta final também fica escrita: é o roteiro de conversa para o adulto */}
@@ -246,9 +242,9 @@ export default function Cena({ cen, cor, teatro, onSair, onConcluir }: {
       )}
 
       {/* comandos fixos, sempre no mesmo lugar, com ícone e palavra (no teatro ficam escondidos) */}
-      <div className="comandos esquerda"><Comando icone="casa" nome="Sair" onClick={onSair} /></div>
+      <div className="comandos esquerda"><Comando icone="casa" nome="Sair" onClick={onSair} /><SomBotao /></div>
       <div className="comandos">
-        <Comando icone="som" nome="De novo" onClick={falarDeNovo} />
+        <Comando icone="repetir" nome="De novo" onClick={falarDeNovo} />
         <Comando icone="pausa" nome="Pausa" onClick={() => parar('pausa')} />
         <Comando icone="ajuda" nome="Ajuda" onClick={() => parar('ajuda')} />
       </div>

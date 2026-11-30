@@ -24,8 +24,9 @@ function Palco({ ctx }: { ctx: Ctx }) {
     if (passo === 'abertura') return ctx.roteiro([0, () => ctx.dizer(t('Vamos brincar? Toca nos blocos pra gente fazer uma torre!', 'Oi, turma! Vamos brincar? Quem me ajuda a fazer uma torre?'))])
     if (passo === 'sinal') return ctx.roteiro([0, () => {
       sfx.sino()
-      ctx.dizer('Hora de guardar os brinquedos!')
-      ctx.seguir(() => (setTriste(true), ctx.dizer(CORPO), ctx.seguir(() => ctx.ir('emocao'), dur(CORPO) + 600)), 2800)
+      const sinal = 'Hora de guardar os brinquedos!'
+      ctx.dizer(sinal)
+      ctx.seguir(() => (setTriste(true), ctx.dizer(CORPO), ctx.seguir(() => ctx.ir('emocao'), dur(CORPO) + 600)), Math.max(2800, dur(sinal) + 400))
     }])
     if (passo === 'fazer') return ctx.roteiro([300, () => ctx.dizer({
       respirar: t('Vamos respirar juntos? Toca no balão.', 'Vamos respirar todo mundo junto?'),

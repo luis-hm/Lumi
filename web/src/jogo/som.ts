@@ -13,9 +13,15 @@ speechSynthesis.onvoiceschanged = acharVoz
 // Mesma regra do tools/vozes.py: a chave de uma frase ignora maiúsculas e a pontuação do fim.
 export const frases = (texto: string) => texto.trim().split(/(?<=[.!?…])\s+/)
 export const chave = (frase: string) => frase.toLowerCase().replace(/\s+/g, ' ').replace(/[\s.!?…,:;]+$/, '').trim()
-const PAUSA_FRASE = 350
+const PAUSA_FRASE = 300
 let gravadas: Record<string, { f: string; ms: number }> = {}
-fetch('/voz/falas.json').then((r) => (r.ok ? r.json() : {})).then((m) => (gravadas = m)).catch(() => {})
+// Baixa todos os áudios logo no início (~4 MB): pela rede, um mp3 que demora a chegar começaria atrasado e a fala
+// seguinte cortaria o fim dele. Enquanto não baixou, toca direto do servidor.
+const prontos: Record<string, string> = {}
+fetch('/voz/falas.json').then((r) => (r.ok ? r.json() : {})).then((m: typeof gravadas) => {
+  gravadas = m
+  for (const { f } of Object.values(m)) fetch(`/voz/${f}`).then((r) => r.blob()).then((b) => (prontos[f] = URL.createObjectURL(b))).catch(() => {})
+}).catch(() => {})
 const audios = (texto: string) => {
   const fs = frases(texto).map((f) => gravadas[chave(f)])
   return fs.every(Boolean) ? (fs as { f: string; ms: number }[]) : undefined
@@ -57,8 +63,10 @@ export function falar(texto: string, lembrar = true) {
     const minha = ++vez
     const tocar = (i: number) => {
       if (minha !== vez || i >= gravado.length) return
-      tocando = new Audio(`/voz/${gravado[i].f}`)
-      tocando.onended = () => setTimeout(() => tocar(i + 1), PAUSA_FRASE)
+      tocando = new Audio(prontos[gravado[i].f] ?? `/voz/${gravado[i].f}`)
+      tocando.dataset.voz = gravado[i].f // identifica a frase (ajuda a achar falas cortadas)
+      // a próxima frase entra quando esta termina de ser falada (ms), sem esperar o silêncio do fim do arquivo
+      setTimeout(() => tocar(i + 1), gravado[i].ms + PAUSA_FRASE)
       tocando.play().catch(() => {})
     }
     return tocar(0)
@@ -80,7 +88,7 @@ export function calar() {
 // (ponytail: onend do Chrome não é confiável).
 export function dur(texto: string) {
   const g = audios(texto)
-  return g ? g.reduce((s, a) => s + a.ms + PAUSA_FRASE, 300) : 900 + texto.length * 70
+  return g ? g.reduce((s, a) => s + a.ms + PAUSA_FRASE, 500) : 900 + texto.length * 70 // folga: a fala seguinte nunca corta esta
 }
 
 let ctx: AudioContext | undefined

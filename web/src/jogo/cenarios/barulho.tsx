@@ -26,8 +26,9 @@ function Palco({ ctx }: { ctx: Ctx }) {
     if (passo === 'sinal') return ctx.roteiro([0, () => {
       setNivel(5)
       sfx.palmas()
-      ctx.dizer('Ai! Tá muito barulho!')
-      ctx.seguir(() => (setCorpo(true), ctx.dizer(CORPO), ctx.seguir(() => ctx.ir('emocao'), dur(CORPO) + 600)), 2600)
+      const sinal = 'Ai! Tá muito barulho!'
+      ctx.dizer(sinal)
+      ctx.seguir(() => (setCorpo(true), ctx.dizer(CORPO), ctx.seguir(() => ctx.ir('emocao'), dur(CORPO) + 600)), Math.max(2600, dur(sinal) + 400))
     }])
     if (passo === 'fazer') return ctx.roteiro([300, () => ctx.dizer({
       ouvidos: t('Vamos tapar os ouvidos? Toca no abafador.', 'Vamos tapar os ouvidos? Todo mundo põe as mãos nos ouvidos!'),
@@ -47,8 +48,9 @@ function Palco({ ctx }: { ctx: Ctx }) {
   function pedirPausa() {
     sfx.toque()
     setPediu(true)
-    ctx.dizer('Professora, eu preciso de uma pausa.')
-    ctx.seguir(() => (ctx.dizer('Pode ir, Lumi. O cantinho tá te esperando.'), ctx.seguir(irCantinho, 3200)), 2800)
+    const pede = 'Professora, eu preciso de uma pausa.', pode = 'Pode ir, Lumi. O cantinho tá te esperando.'
+    ctx.dizer(pede)
+    ctx.seguir(() => (ctx.dizer(pode), ctx.seguir(irCantinho, dur(pode) + 400)), dur(pede) + 400)
   }
   function irCantinho() {
     sfx.respira(false)
@@ -70,7 +72,7 @@ function Palco({ ctx }: { ctx: Ctx }) {
 
   const pose: Partial<Record<typeof passo, [Pose, number, number, number]>> = {
     abertura: ['comemorando', 330, 330, 340],
-    sinal: [corpo ? 'triste_sentando' : 'triste_pensativo', 300, corpo ? 370 : 300, corpo ? 300 : 370],
+    sinal: ['preocupado', 300, 300, 370],
     fazer: cantinho ? ['respirando', 1010, 420, 220] : est === 'pausa' ? ['apontando', 200, 230, 440] : ['respirando', 170, 180, 480],
     transicao: ['acenando', 330, 250, 430],
   }
@@ -129,6 +131,7 @@ export default {
   emocoes: [['preocupado', 'Preocupado'], ['bravo', 'Bravo'], ['triste', 'Triste']],
   alvo: 'preocupado', sente: 'Eu tô me sentindo preocupado, porque o barulho tá forte demais pra mim.',
   estrategias: [['ouvidos', 'Tapar os ouvidos'], ['pausa', 'Pedir uma pausa'], ['cantinho', 'Ir pro cantinho']],
+  pose: 'preocupado',
   pergunta: 'O que pode me ajudar quando tem barulho demais?',
   final: (t) => ({
     a: 'Eu cuidei do meu ouvido e voltei pra festa.',

@@ -61,7 +61,7 @@ export function useContar(aoTerminar: () => void) {
     sfx.toque()
     setN(n + 1)
     falar(NUMEROS[n])
-    if (n + 1 === 5) setTimeout(aoTerminar, 900)
+    if (n + 1 === 5) setTimeout(aoTerminar, dur(NUMEROS[n]))
   }
   const tela = (x: number, y: number) => (
     <div className="contar" style={{ left: x, top: y }}>

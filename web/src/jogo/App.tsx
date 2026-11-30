@@ -4,7 +4,7 @@ import Adulto from './Adulto'
 import Cena from './Cena'
 import { CENARIOS } from './cenarios'
 import { calar, falar } from './som'
-import { arquivoLumi, Botao, Comando, Icone, Lumi, POSES, type Cor } from './ui'
+import { arquivoLumi, Botao, Comando, Icone, Lumi, POSES, SomBotao, type Cor } from './ui'
 
 type Tela = 'inicio' | 'cor' | 'cenas' | 'cena' | 'adulto'
 type Salvo = { cor: Cor; adesivos: string[] }
@@ -49,6 +49,7 @@ export default function App() {
             onPointerDown={() => (segurar.current = setTimeout(() => ir('adulto'), 2000))} onPointerUp={() => clearTimeout(segurar.current)} onPointerLeave={() => clearTimeout(segurar.current)} />
           <span className="dica-adulto"><Icone nome="adulto" />Adulto: segure o logo</span>
           {TEATRO && <span className="selo-teatro">Modo teatro</span>}
+          <div className="comandos"><SomBotao /></div>
           <div className="menu">
             <Botao onClick={() => (ir('cenas'), setTimeout(() => dizer('Oi! Eu sou o Lumi. Escolhe um momento do meu dia pra gente viver junto!'), 200))}>
               Iniciar<Icone nome="play" />
@@ -81,7 +82,7 @@ export default function App() {
 
       {tela === 'cenas' && (
         <div className="tela" style={{ backgroundImage: 'url(/bg/sala-amarela.jpg)' }}>
-          <div className="comandos esquerda"><Comando icone="casa" nome="Início" onClick={() => ir('inicio')} /></div>
+          <div className="comandos esquerda"><Comando icone="casa" nome="Início" onClick={() => ir('inicio')} /><SomBotao /></div>
           <h1 className="titulo" style={{ top: 50 }}>Vamos ajudar o Lumi?</h1>
           <div className="situacoes">
             {CENARIOS.map((c) => (

@@ -101,7 +101,7 @@ img { user-select: none; }
 .chip-depois.alerta { opacity: 1; animation: chamar 1s ease-in-out 3; border-color: var(--sol-escuro); }
 
 /* ---------- avisos (sinal de transição) ---------- */
-.aviso { position: absolute; left: 50%; z-index: 55; white-space: nowrap; display: flex; align-items: center; gap: 16px; background: var(--navy); color: var(--branco); border-radius: 999px; font-weight: 700; transform: translateX(-50%); }
+.aviso { position: absolute; left: 50%; z-index: 55; white-space: nowrap; display: flex; align-items: center; gap: 16px; background: var(--navy); color: var(--branco); border-radius: 999px; font-weight: 700; translate: -50% 0; } /* translate, não transform: a animação "chamar" usa transform */
 .aviso-leve { top: 130px; padding: 10px 28px 10px 14px; font-size: 26px; animation: descer 0.5s ease-out; }
 .aviso-forte { top: 150px; padding: 16px 40px 16px 16px; font-size: 40px; border: 5px solid var(--sol); animation: descer 0.5s ease-out, chamar 1.2s ease-in-out 0.5s 2; }
 .ampulheta { width: 40px; height: 40px; border-radius: 50%; background: var(--sol); position: relative; }
@@ -161,14 +161,8 @@ img { user-select: none; }
 /* ---------- final ---------- */
 .final { display: grid; justify-items: center; gap: 26px; padding: 34px 30px 36px; }
 .final .titulo { position: static; font-size: 64px; }
-.arco { display: flex; align-items: center; gap: 18px; }
-.arco figure { display: grid; justify-items: center; gap: 6px; font-size: 20px; font-weight: 700; }
-.arco img { width: 104px; }
-.arco-seta { width: 44px; height: 44px; }
-.arco .menor img { width: 74px; margin-top: 30px; }
-.arco .menor figcaption { white-space: nowrap; }
-.arco .adesivo { margin-left: 28px; }
-.arco .adesivo img { width: 150px; transform: rotate(-8deg); animation: adesivo 0.8s cubic-bezier(.3, 1.6, .5, 1) 0.6s backwards; filter: drop-shadow(0 6px 0 rgb(44 55 85 / 0.3)); }
+.final .adesivo { display: grid; justify-items: center; gap: 10px; font-size: 26px; font-weight: 700; }
+.final .adesivo img { width: 220px; transform: rotate(-8deg); animation: adesivo 0.8s cubic-bezier(.3, 1.6, .5, 1) 0.6s backwards; filter: drop-shadow(0 6px 0 rgb(44 55 85 / 0.3)); }
 .acoes { display: flex; gap: 22px; }
 .acoes .botao { font-size: 30px; min-height: 76px; padding: 0 28px; }
 .acoes .botao svg { width: 32px; height: 32px; }
@@ -177,7 +171,7 @@ img { user-select: none; }
 @keyframes aparecer { from { opacity: 0; } }
 @keyframes entrar { from { opacity: 0; transform: translateY(12px); } }
 @keyframes subir { from { opacity: 0; transform: translateY(30px); } }
-@keyframes descer { from { opacity: 0; transform: translate(-50%, -30px); } }
+@keyframes descer { from { opacity: 0; transform: translateY(-30px); } }
 @keyframes balao { from { opacity: 0; transform: scale(0.85); } }
 @keyframes flutuar { 50% { transform: translateY(-8px) rotate(-1deg); } }
 @keyframes pular { 50% { transform: translateY(-22px); } }
@@ -246,6 +240,7 @@ img { user-select: none; }
 
 /* ---------- comandos fixos (parecer da psicologia: sempre no mesmo lugar, ícone + palavra) ---------- */
 .comandos { position: absolute; right: 22px; top: 16px; z-index: 65; display: flex; gap: 14px; }
+.comando[aria-pressed='true'] .redondo { background: #e3e9f4; }
 .comandos.esquerda { left: 22px; right: auto; }
 .comando { display: grid; justify-items: center; gap: 4px; font-size: 18px; font-weight: 700; }
 .comando .redondo { display: grid; }

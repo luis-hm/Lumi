@@ -1,9 +1,9 @@
-import type { CSSProperties, ReactNode } from 'react'
-import { sfx } from './som'
+import { useState, type CSSProperties, type ReactNode } from 'react'
+import { ajustar, falarDeNovo, preferencias, sfx } from './som'
 
 export type Cor = 'azul' | 'vermelho' | 'verde' | 'amarelo'
-export type Pose = 'acenando' | 'brincando' | 'comemorando' | 'respirando' | 'triste_pensativo' | 'triste_sentando' | 'apontando' | 'pensando'
-export const POSES: Pose[] = ['acenando', 'brincando', 'comemorando', 'respirando', 'triste_pensativo', 'triste_sentando', 'apontando', 'pensando']
+export type Pose = 'acenando' | 'brincando' | 'comemorando' | 'respirando' | 'triste_pensativo' | 'triste_sentando' | 'apontando' | 'pensando' | 'bravo' | 'preocupado'
+export const POSES: Pose[] = ['acenando', 'brincando', 'comemorando', 'respirando', 'triste_pensativo', 'triste_sentando', 'apontando', 'pensando', 'bravo', 'preocupado']
 // Cada pose existe nas 4 cores (tools/assets.py recolore só o azul do Lumi).
 export const arquivoLumi = (pose: Pose, cor: Cor) => `/lumi/${pose}${cor === 'azul' ? '' : '-' + cor}.webp`
 
@@ -38,6 +38,22 @@ export const NOME: Record<Atividade, string> = {
 }
 
 // Rotina visual: Agora → Depois. O anel do "Agora" enche com o tempo: é o aviso antecipado (a criança vê o fim chegando).
+// Liga/desliga todo o som do jogo (voz e efeitos juntos). O ajuste fino, separado, fica na tela do adulto.
+export function SomBotao() {
+  const ligado = () => { const p = preferencias(); return p.voz || p.efeitos }
+  const [som, setSom] = useState(ligado)
+  function trocar() {
+    ajustar({ voz: !som, efeitos: !som })
+    setSom(!som)
+    if (!som) (sfx.toque(), falarDeNovo())
+  }
+  return (
+    <button className="comando" onClick={trocar} aria-pressed={!som}>
+      <span className="redondo"><Icone nome={som ? 'som' : 'mudo'} /></span>{som ? 'Som' : 'Sem som'}
+    </button>
+  )
+}
+
 // Os comandos (sair, de novo, pausa, ajuda) ficam no motor da cena, fixos, fora daqui.
 export function TopBar({ agora, depois, progresso, alerta }: { agora: Atividade; depois: Atividade; progresso?: number; alerta?: boolean }) {
   return (
@@ -59,10 +75,11 @@ export function TopBar({ agora, depois, progresso, alerta }: { agora: Atividade;
 
 const P = { fill: 'none', stroke: 'currentColor', strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const
 // Os ícones de atividade são os mesmos do componente ActivityChip do canvas Doop (página Cenários TEA/TDAH).
-export function Icone({ nome }: { nome: 'casa' | 'som' | 'seta' | 'estrela' | 'repetir' | 'play' | 'pincel' | 'pausa' | 'ajuda' | 'tempo' | 'adulto' | Atividade }) {
+export function Icone({ nome }: { nome: 'casa' | 'som' | 'mudo' | 'seta' | 'estrela' | 'repetir' | 'play' | 'pincel' | 'pausa' | 'ajuda' | 'tempo' | 'adulto' | Atividade }) {
   const d: Record<string, ReactNode> = {
     casa: <path {...P} d="M4 11 12 4l8 7M6 9.5V20h12V9.5M10 20v-5h4v5" />,
     som: <><path {...P} fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z" /><path {...P} d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" /></>,
+    mudo: <><path {...P} fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z" /><path {...P} d="m16 9.5 5 5M21 9.5l-5 5" /></>,
     seta: <path {...P} strokeWidth={3} d="m9 5 7 7-7 7" />,
     estrela: <path fill="currentColor" stroke="#2C3755" strokeWidth={1.6} strokeLinejoin="round" d="m12 2.8 2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z" />,
     repetir: <path {...P} strokeWidth={3} d="M4 12a8 8 0 1 0 2.4-5.7M4 4v5h5" />,

@@ -38,8 +38,9 @@ function Palco({ ctx }: { ctx: Ctx }) {
     if (passo === 'abertura') return ctx.roteiro([0, () => ctx.dizer(t('Olha o balanço! Eu adoro balançar. Toca no balanço!', 'Oi, turma! Olha o balanço! Eu adoro balançar. Vamos lá?'))])
     if (passo === 'sinal') return ctx.roteiro([0, () => {
       sfx.sino()
-      ctx.dizer('Ah... agora é a vez do amigo.')
-      ctx.seguir(() => (setCorpo(true), ctx.dizer(CORPO), ctx.seguir(() => ctx.ir('emocao'), dur(CORPO) + 600)), 2600)
+      const sinal = 'Ah... agora é a vez do amigo.'
+      ctx.dizer(sinal)
+      ctx.seguir(() => (setCorpo(true), ctx.dizer(CORPO), ctx.seguir(() => ctx.ir('emocao'), dur(CORPO) + 600)), Math.max(2600, dur(sinal) + 400))
     }])
     if (passo === 'fazer') return ctx.roteiro([300, () => ctx.dizer({
       ampulheta: t('Vamos olhar a ampulheta? Toca nela pra virar. Quando a areia acabar, é a minha vez.', 'Vamos olhar a ampulheta? Quando a areia acabar, é a minha vez. Quem vira?'),
@@ -76,7 +77,7 @@ function Palco({ ctx }: { ctx: Ctx }) {
     : fazendo === 'ampulheta' ? Math.max(0, areia) : fazendo === 'apertar' ? contar.n / 5 : fazendo === 'cantar' ? notas / MUSICA.length : 0.1
   const pose: Partial<Record<typeof passo, [Pose, number, number, number]>> = {
     abertura: ['pensando', 90, 250, 430],
-    sinal: [corpo ? 'triste_pensativo' : 'pensando', 90, 250, 430],
+    sinal: [corpo ? 'bravo' : 'pensando', 90, 250, 430],
     fazer: [est === 'ampulheta' ? 'pensando' : est === 'apertar' ? 'respirando' : 'acenando', 90, 250, 430],
     transicao: ['apontando', 90, 250, 430],
   }
@@ -122,6 +123,7 @@ export default {
   emocoes: [['bravo', 'Bravo'], ['triste', 'Triste'], ['calmo', 'Calmo']],
   alvo: 'bravo', sente: 'Eu tô me sentindo bravo, porque eu quero muito a minha vez. Esperar é difícil.',
   estrategias: [['ampulheta', 'Olhar a ampulheta'], ['apertar', 'Apertar as mãos'], ['cantar', 'Cantar baixinho']],
+  pose: 'bravo',
   pergunta: 'O que pode me ajudar a esperar a minha vez?',
   final: (t) => ({
     a: 'Eba! Esperar foi difícil, mas chegou a minha vez!',

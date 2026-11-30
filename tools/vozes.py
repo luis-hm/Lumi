@@ -21,9 +21,8 @@ import sys
 RAIZ = pathlib.Path(__file__).resolve().parent.parent
 FONTES = RAIZ / 'web/src/jogo'
 SAIDA = RAIZ / 'web/public/voz'
-# Francisca "personagem": mais lenta e mais aguda (escolhida pela equipe entre Francisca, Thalita e Antonio).
-VOZ, VELOCIDADE, TOM = 'pt-BR-FranciscaNeural', '-15%', '+25Hz'
-KBPS = 48  # o edge-tts entrega mp3 mono 24 kHz a 48 kbps (taxa constante): a duração sai do tamanho
+# Francisca "personagem", mais aguda (escolhida pela equipe entre Francisca, Thalita e Antonio). Era -15%: a equipe pediu mais rápido.
+VOZ, VELOCIDADE, TOM = 'pt-BR-FranciscaNeural', '+0%', '+25Hz'
 IGNORAR = {'Adulto.tsx'}  # texto para o adulto ler, não fala
 TECLAS = {'Enter', 'Escape', 'ArrowRight', 'ArrowLeft', 'PageDown', 'PageUp'}
 
@@ -75,14 +74,22 @@ async def gravar(falas):
             async with vez:
                 for tentativa in range(4):
                     try:
-                        await edge_tts.Communicate(f, VOZ, rate=VELOCIDADE, pitch=TOM).save(str(arq))
+                        # o mp3 termina com quase 1 s de silêncio: a duração que vale é o fim da última palavra
+                        audio, fim = bytearray(), 0
+                        async for ch in edge_tts.Communicate(f, VOZ, rate=VELOCIDADE, pitch=TOM, boundary='WordBoundary').stream():
+                            if ch['type'] == 'audio':
+                                audio += ch['data']
+                            elif ch['type'] == 'WordBoundary':
+                                fim = max(fim, ch['offset'] + ch['duration'])  # em unidades de 100 ns
+                        arq.write_bytes(audio)
+                        antigo[k] = {'f': nome, 'ms': round(fim / 10000)}
                         break
                     except Exception as e:  # rede instável: tenta de novo
                         if tentativa == 3:
                             raise SystemExit(f'falhou em "{f}": {e}')
                         await asyncio.sleep(2 * (tentativa + 1))
             print(f'gravou: {f}')
-        indice[k] = {'f': nome, 'ms': round(arq.stat().st_size * 8 / KBPS)}
+        indice[k] = antigo[k]
 
     await asyncio.gather(*(uma(k, f) for k, f in falas.items()))
     indice_arq.write_text(json.dumps(dict(sorted(indice.items())), ensure_ascii=False, indent=0))
